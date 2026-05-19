@@ -1,1 +1,58 @@
-/* You can add global styles to this file, and also import other style files */
+/* ============================================
+   ARES 3D Studio — Brand styles
+   Colors taken from the logo: teal helmet, orange crest, cream background.
+   ============================================ */
+
+:root {
+  --ares-teal: #0F7373;
+  --ares-teal-dark: #095454;
+  --ares-teal-soft: #E6F1F1;
+  --ares-orange: #F2A93B;
+  --ares-orange-dark: #D88E1F;
+  --ares-cream: #FFFAF0;
+  --ares-ink: #102525;
+  --ares-ink-soft: #4A5E5E;
+  --ares-line: #E5D9C3;
+  --ares-white: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15, 115, 115, 0.06), 0 1px 3px rgba(15, 115, 115, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 115, 115, 0.08), 0 2px 4px rgba(15, 115, 115, 0.06);
+  --shadow-lg: 0 12px 32px rgba(15, 115, 115, 0.14), 0 4px 8px rgba(15, 115, 115, 0.06);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ares-ink);
+  background: var(--ares-cream);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+h1, h2, h3 {
+  font-family: 'Bebas Neue', 'Inter', sans-serif;
+  letter-spacing: 0.02em;
+  margin: 0;
+  color: var(--ares-teal-dark);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+a { color: inherit; }
+
+img { display: block; max-width: 100%; }
+
+/* Brand accent text helper */
+.accent { color: var(--ares-orange); }

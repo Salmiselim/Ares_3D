@@ -1,0 +1,198 @@
+<!--
+  ARES 3D Studio — EmailJS HTML order template
+  ============================================
+  WHAT THIS IS:
+    The pretty HTML email you receive at aresstudio26@gmail.com every time
+    someone places an order through the website.
+
+  HOW TO USE IT (in the EmailJS dashboard):
+    1. Open https://dashboard.emailjs.com/admin/templates
+    2. Click "Create New Template"
+    3. In the "Content" tab, click the </> "Code editor" button (top-right of editor)
+    4. Delete everything in the editor and PASTE this entire file's contents
+    5. At the top of the template page set:
+         - Subject:  New order — {{product_name}} × {{quantity}} ({{total}})
+         - To Email: aresstudio26@gmail.com
+         - From Name: ARES 3D Studio — Website Orders
+         - Reply To: (leave blank, or {{customer_phone}} if you prefer)
+    6. Click "Save" — note the Template ID in the URL bar.
+    7. Click "Test it" → fill the test fields → send. Check your inbox.
+
+  IMPORTANT — LOGO URL:
+    Look near line 35 for  LOGO_URL_PLACEHOLDER  and replace with a public
+    URL to your logo. Three easy ways to host it:
+      a) Easiest: upload logo.jpg to https://imgbb.com (no signup needed),
+         copy the "Direct link", paste it here.
+      b) Once your site is deployed (e.g. on Netlify), use:
+         https://YOUR-SITE-URL.netlify.app/logo.jpg
+      c) Use your Instagram profile picture URL (less reliable, may break).
+
+  TEMPLATE VARIABLES (already wired up — do not change names):
+    {{customer_name}}  {{customer_phone}}  {{customer_address}}
+    {{product_name}}   {{product_price}}   {{quantity}}   {{total}}
+    {{notes}}          {{order_date}}
+-->
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New ARES 3D Studio order</title>
+</head>
+<body style="margin:0;padding:0;background-color:#FFFAF0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#102525;">
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#FFFAF0;padding:32px 16px;">
+  <tr>
+    <td align="center">
+
+      <!-- Main card -->
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(15,115,115,0.10);">
+
+        <!-- ============ HEADER ============ -->
+        <tr>
+          <td style="background-color:#0F7373;background-image:linear-gradient(135deg,#0F7373 0%,#095454 100%);padding:36px 32px;text-align:center;">
+            <img src="https://i.ibb.co/M58Hpztw/logo.jpg" alt="ARES 3D Studio" width="84" height="84" style="display:inline-block;width:84px;height:84px;border-radius:14px;background:#ffffff;padding:6px;box-sizing:border-box;" />
+            <div style="margin-top:14px;font-family:'Bebas Neue',Impact,sans-serif;font-size:34px;letter-spacing:0.08em;color:#ffffff;line-height:1;">
+              ARES 3D STUDIO
+            </div>
+            <div style="margin-top:6px;font-size:12px;letter-spacing:0.18em;color:#F2A93B;text-transform:uppercase;font-weight:600;">
+              New Order Received
+            </div>
+          </td>
+        </tr>
+
+        <!-- ============ INTRO ============ -->
+        <tr>
+          <td style="padding:32px 32px 8px;">
+            <h1 style="margin:0 0 6px;font-size:24px;color:#095454;font-weight:700;">
+              You just got an order! 🎉
+            </h1>
+            <p style="margin:0;font-size:14px;color:#4A5E5E;line-height:1.5;">
+              Received on <strong style="color:#102525;">{{order_date}}</strong>. Customer details and order summary below — reply or call within 24h to confirm.
+            </p>
+          </td>
+        </tr>
+
+        <!-- ============ ORDER SUMMARY (highlight box) ============ -->
+        <tr>
+          <td style="padding:24px 32px 8px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#E6F1F1;border-radius:12px;border-left:4px solid #F2A93B;">
+              <tr>
+                <td style="padding:20px 22px;">
+                  <div style="font-size:11px;letter-spacing:0.14em;color:#0F7373;text-transform:uppercase;font-weight:700;margin-bottom:8px;">
+                    Order
+                  </div>
+                  <div style="font-size:20px;color:#095454;font-weight:700;line-height:1.3;">
+                    {{product_name}}
+                  </div>
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:14px;">
+                    <tr>
+                      <td style="font-size:13px;color:#4A5E5E;padding:4px 0;">Unit price</td>
+                      <td align="right" style="font-size:13px;color:#102525;font-weight:600;padding:4px 0;">{{product_price}}</td>
+                    </tr>
+                    <tr>
+                      <td style="font-size:13px;color:#4A5E5E;padding:4px 0;">Quantity</td>
+                      <td align="right" style="font-size:13px;color:#102525;font-weight:600;padding:4px 0;">× {{quantity}}</td>
+                    </tr>
+                    <tr><td colspan="2" style="border-top:1px dashed #B5D2D2;height:1px;font-size:0;line-height:0;padding-top:10px;">&nbsp;</td></tr>
+                    <tr>
+                      <td style="font-size:14px;color:#102525;font-weight:700;padding-top:6px;">Total</td>
+                      <td align="right" style="padding-top:6px;">
+                        <span style="display:inline-block;background-color:#F2A93B;color:#102525;font-weight:700;font-size:16px;padding:6px 14px;border-radius:999px;">
+                          {{total}}
+                        </span>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ============ CUSTOMER DETAILS ============ -->
+        <tr>
+          <td style="padding:24px 32px 8px;">
+            <div style="font-size:11px;letter-spacing:0.14em;color:#0F7373;text-transform:uppercase;font-weight:700;margin-bottom:14px;">
+              Customer
+            </div>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #E5D9C3;border-radius:12px;">
+              <tr>
+                <td style="padding:14px 18px;border-bottom:1px solid #E5D9C3;">
+                  <div style="font-size:11px;color:#4A5E5E;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Name</div>
+                  <div style="font-size:15px;color:#102525;font-weight:600;">{{customer_name}}</div>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:14px 18px;border-bottom:1px solid #E5D9C3;">
+                  <div style="font-size:11px;color:#4A5E5E;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Phone</div>
+                  <a href="tel:{{customer_phone}}" style="font-size:15px;color:#0F7373;font-weight:600;text-decoration:none;">{{customer_phone}}</a>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding:14px 18px;">
+                  <div style="font-size:11px;color:#4A5E5E;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Shipping address</div>
+                  <div style="font-size:14px;color:#102525;line-height:1.5;white-space:pre-line;">{{customer_address}}</div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ============ NOTES ============ -->
+        <tr>
+          <td style="padding:18px 32px 8px;">
+            <div style="font-size:11px;letter-spacing:0.14em;color:#0F7373;text-transform:uppercase;font-weight:700;margin-bottom:10px;">
+              Customer notes
+            </div>
+            <div style="background-color:#FFFAF0;border:1px dashed #E5D9C3;border-radius:10px;padding:14px 16px;font-size:14px;color:#102525;line-height:1.55;white-space:pre-line;">
+              {{notes}}
+            </div>
+          </td>
+        </tr>
+
+        <!-- ============ CTA BUTTONS ============ -->
+        <tr>
+          <td style="padding:26px 32px 32px;" align="center">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="padding:0 6px;">
+                  <a href="tel:{{customer_phone}}" style="display:inline-block;background-color:#0F7373;color:#ffffff;font-size:14px;font-weight:600;padding:12px 22px;border-radius:999px;text-decoration:none;">
+                    📞 Call customer
+                  </a>
+                </td>
+                <td style="padding:0 6px;">
+                  <a href="https://wa.me/{{customer_phone}}" style="display:inline-block;background-color:#F2A93B;color:#102525;font-size:14px;font-weight:600;padding:12px 22px;border-radius:999px;text-decoration:none;">
+                    💬 WhatsApp
+                  </a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- ============ FOOTER ============ -->
+        <tr>
+          <td style="background-color:#095454;padding:20px 32px;text-align:center;">
+            <div style="font-size:12px;color:rgba(255,250,240,0.85);line-height:1.5;">
+              Sent automatically from the
+              <a href="https://www.instagram.com/ares.3d.studio/" style="color:#F2A93B;text-decoration:none;font-weight:600;">ARES 3D Studio</a>
+              website. Reply directly to this email to contact the customer.
+            </div>
+          </td>
+        </tr>
+
+      </table>
+
+      <!-- Outside-card disclaimer -->
+      <div style="max-width:600px;margin:18px auto 0;font-size:11px;color:#8A9999;text-align:center;line-height:1.5;">
+        You're receiving this because an order was placed at ares.3d.studio.<br/>
+        Free EmailJS plan — 200 emails per month.
+      </div>
+
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>
