@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { Product, STARTER_PRODUCTS } from './products';
+import { CATEGORIES, Category, Product, STARTER_PRODUCTS, UNIVERSES, Universe } from './products';
 import { SUPABASE_CONFIG } from './supabase.config';
 import { SupabaseService } from './supabase.service';
 import { shrinkImage, imageExtension } from './image';
@@ -14,6 +14,7 @@ interface ProductRow {
   description: string;
   details: string;
   category: string;
+  universe: string | null;
   badge: string;
   images: string[] | null;
   colors: string[] | null;
@@ -33,7 +34,8 @@ const fromRow = (r: ProductRow): Product => ({
   oldPrice: r.old_price == null ? null : Number(r.old_price),
   description: r.description ?? '',
   details: r.details ?? '',
-  category: r.category ?? '',
+  category: (CATEGORIES as readonly string[]).includes(r.category) ? (r.category as Category) : '',
+  universe: (UNIVERSES as readonly string[]).includes(r.universe ?? '') ? (r.universe as Universe) : '',
   badge: r.badge ?? '',
   images: r.images ?? [],
   colors: r.colors ?? [],
@@ -52,7 +54,8 @@ const toRow = (p: Product): Omit<ProductRow, 'id' | 'is_best_seller'> => ({
   old_price: p.oldPrice,
   description: p.description.trim(),
   details: p.details.trim(),
-  category: p.category.trim(),
+  category: p.category,
+  universe: p.universe,
   badge: p.badge.trim(),
   images: p.images,
   colors: p.colors,

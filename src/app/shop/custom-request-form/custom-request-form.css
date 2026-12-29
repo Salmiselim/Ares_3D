@@ -24,11 +24,11 @@
 .custom-steps span {
   width: 32px; height: 32px; border-radius: 50%; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--ares-orange); color: var(--ares-ink); font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem;
+  background: var(--ares-orange); color: var(--ares-on-accent); font-family: 'Bebas Neue', sans-serif; font-size: 1.15rem;
 }
 
 .custom-card {
-  background: white; border: 1px solid var(--ares-line); border-radius: var(--radius-lg);
+  background: var(--ares-surface); border: 1px solid var(--ares-line); border-radius: var(--radius-lg);
   padding: 28px; box-shadow: var(--shadow-md);
 }
 
@@ -40,7 +40,7 @@
   background: var(--ares-cream); color: var(--ares-ink); resize: vertical; min-width: 0;
   transition: border-color 0.18s var(--ease), background 0.18s var(--ease);
 }
-.custom-form input:focus, .custom-form textarea:focus { outline: none; border-color: var(--ares-teal); background: white; }
+.custom-form input:focus, .custom-form textarea:focus { outline: none; border-color: var(--ares-teal); background: var(--ares-surface); }
 
 .row { display: grid; grid-template-columns: 1.3fr 0.7fr 1.3fr; gap: 12px; }
 .row.two { grid-template-columns: 1fr 1fr; }
@@ -53,7 +53,7 @@
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .photo button {
   position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92); font-size: 0.7rem; color: var(--ares-ink);
+  background: rgba(255, 255, 255, 0.92); font-size: 0.7rem; color: var(--ares-on-accent);
 }
 .photo.loading {
   display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 400;
@@ -69,7 +69,7 @@
 
 .form-error {
   margin: 0; padding: 10px 14px; border-radius: var(--radius-sm);
-  background: #fdecec; color: #b02a2a; font-size: 0.88rem;
+  background: var(--ares-error-bg); color: var(--ares-error-ink); font-size: 0.88rem;
 }
 .hint { margin: 0; text-align: center; font-size: 0.85rem; color: var(--ares-ink-soft); }
 .hint a { color: var(--ares-teal); font-weight: 600; }

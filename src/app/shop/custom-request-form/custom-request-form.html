@@ -1,17 +1,13 @@
 <section id="custom" class="custom">
   <div class="custom-inner">
     <div class="custom-intro">
-      <p class="eyebrow">Made just for you</p>
-      <h2>Have a <span class="accent">custom</span> idea?</h2>
-      <p>
-        A figurine of your pet, a part you need replaced, a gift with a name on it…
-        Describe it, add a reference photo if you have one, and we'll send you a price —
-        usually the same day.
-      </p>
+      <p class="eyebrow">{{ t('custom.eyebrow') }}</p>
+      <h2>{{ t('custom.title1') }} <span class="accent">{{ t('custom.title2') }}</span> {{ t('custom.title3') }}</h2>
+      <p>{{ t('custom.intro') }}</p>
       <ul class="custom-steps">
-        <li><span>1</span> Tell us your idea</li>
-        <li><span>2</span> We send you a quote</li>
-        <li><span>3</span> We print & deliver</li>
+        <li><span>1</span> {{ t('custom.step1') }}</li>
+        <li><span>2</span> {{ t('custom.step2') }}</li>
+        <li><span>3</span> {{ t('custom.step3') }}</li>
       </ul>
     </div>
 
@@ -19,36 +15,36 @@
       @if (state() === 'success') {
         <div class="custom-success">
           <div class="success-icon">✓</div>
-          <h3>Request sent!</h3>
-          <p>Thanks — we'll get back to you on your phone with a price soon.</p>
-          <p class="ref">Your request number: <strong>#{{ ref() }}</strong></p>
-          <button class="btn btn-ghost" (click)="another()">Send another idea</button>
+          <h3>{{ t('custom.sent') }}</h3>
+          <p>{{ t('custom.sentText') }}</p>
+          <p class="ref">{{ t('custom.number') }} <strong>#{{ ref() }}</strong></p>
+          <button class="btn btn-ghost" (click)="another()">{{ t('custom.another') }}</button>
         </div>
       } @else {
         <form class="custom-form" (ngSubmit)="submit()">
           <label>
-            <span>What would you like us to make? *</span>
+            <span>{{ t('custom.what') }}</span>
             <textarea name="description" [(ngModel)]="description" rows="4" maxlength="2000" required
-                      placeholder="e.g. A 10 cm figurine of my cat, painted, from the photo below"></textarea>
+                      [placeholder]="t('custom.whatPlaceholder')"></textarea>
           </label>
 
           @if (canUploadPhotos) {
             <div class="field">
-              <span class="field-label">Reference photos (optional, up to {{ maxPhotos }})</span>
+              <span class="field-label">{{ t('custom.photos', { n: maxPhotos }) }}</span>
               <div class="photos">
                 @for (url of photos(); track url) {
                   <div class="photo">
                     <img [src]="url" alt="Reference photo" />
-                    <button type="button" (click)="removePhoto(url)" aria-label="Remove photo">✕</button>
+                    <button type="button" (click)="removePhoto(url)" [attr.aria-label]="t('custom.removePhoto')">✕</button>
                   </div>
                 }
                 @for (s of uploadSlots(); track $index) {
-                  <div class="photo loading">Uploading…</div>
+                  <div class="photo loading">{{ t('custom.uploading') }}</div>
                 }
                 @if (canAddPhoto()) {
                   <label class="photo add">
                     <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onPhotosPicked($event)" />
-                    <span>+ Photo</span>
+                    <span>{{ t('custom.addPhoto') }}</span>
                   </label>
                 }
               </div>
@@ -57,26 +53,26 @@
 
           <div class="row">
             <label>
-              <span>Size</span>
-              <input type="text" name="size" [(ngModel)]="size" maxlength="100" placeholder="e.g. 10 cm tall" />
+              <span>{{ t('custom.size') }}</span>
+              <input type="text" name="size" [(ngModel)]="size" maxlength="100" [placeholder]="t('custom.sizePlaceholder')" />
             </label>
             <label class="qty">
-              <span>Quantity</span>
+              <span>{{ t('custom.quantity') }}</span>
               <input type="number" name="quantity" [(ngModel)]="quantity" min="1" max="1000" />
             </label>
             <label>
-              <span>Budget</span>
-              <input type="text" name="budget" [(ngModel)]="budget" maxlength="60" placeholder="e.g. around 80 DT" />
+              <span>{{ t('custom.budget') }}</span>
+              <input type="text" name="budget" [(ngModel)]="budget" maxlength="60" [placeholder]="t('custom.budgetPlaceholder')" />
             </label>
           </div>
 
           <div class="row two">
             <label>
-              <span>Your name *</span>
+              <span>{{ t('custom.name') }}</span>
               <input type="text" name="name" [(ngModel)]="name" maxlength="100" required autocomplete="name" />
             </label>
             <label>
-              <span>Phone *</span>
+              <span>{{ t('custom.phone') }}</span>
               <input type="tel" name="phone" [(ngModel)]="phone" maxlength="40" required autocomplete="tel" placeholder="+216 …" />
             </label>
           </div>
@@ -84,10 +80,10 @@
           @if (error()) { <p class="form-error">{{ error() }}</p> }
 
           <button type="submit" class="btn btn-primary btn-block" [disabled]="state() === 'sending' || uploading() > 0">
-            {{ state() === 'sending' ? 'Sending…' : 'Send my idea' }}
+            {{ state() === 'sending' ? t('custom.sending') : t('custom.send') }}
           </button>
           <p class="hint">
-            Prefer to chat? DM us on <a [href]="instagramUrl()" target="_blank" rel="noopener">Instagram</a>.
+            {{ t('custom.chat1') }} <a [href]="instagramUrl()" target="_blank" rel="noopener">Instagram</a>.
           </p>
         </form>
       }

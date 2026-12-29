@@ -85,4 +85,37 @@ describe('Shop', () => {
     expect(shop.sendState()).toBe('error');
     expect(shop.errorMessage()).toBe('Sorry, this product is sold out.');
   });
+
+  it('always shows the four fixed categories', async () => {
+    const el = await render();
+    const chips = [...el.querySelectorAll('#products .category-chips .chip')].map((c) => c.textContent?.trim());
+    expect(chips).toEqual(['All', 'Figurines 2', 'Katanas 0', 'Keychains 1', 'Masks 0', 'Props 0']);
+  });
+
+  it('opens a universe with its products grouped by sub-category', async () => {
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tiles = [...el.querySelectorAll('.universe-tile')].map((t) => t.querySelector('.universe-name')?.textContent?.trim());
+    expect(tiles).toEqual(['Anime', 'Marvel', 'Disney', 'Samurai']);
+
+    fixture.componentInstance.openUniverse('anime');
+    fixture.detectChanges();
+    expect(el.querySelector('.universe-head h2')?.textContent).toContain('Anime');
+    expect(el.querySelector('.sub-title')?.textContent).toContain('Keychains');
+    expect(el.querySelector('.sub-group .product-name')?.textContent).toContain('Custom Keychain');
+  });
+
+  it('switches the shop to French', async () => {
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    fixture.componentInstance.i18n.set('fr');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('#products h2')?.textContent).toContain('Nos produits');
+    expect(el.textContent).toContain('Porte-clés');
+    expect(document.documentElement.lang).toBe('fr');
+    fixture.componentInstance.i18n.set('en');
+  });
 });

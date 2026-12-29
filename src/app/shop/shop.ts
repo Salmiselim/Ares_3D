@@ -1,8 +1,10 @@
-import { Component, signal, computed, PLATFORM_ID, inject, afterNextRender } from '@angular/core';
+import { Component, DestroyRef, signal, computed, PLATFORM_ID, inject, afterNextRender } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { CURRENCY, Product, isOnSale } from '../products';
+import { CATEGORIES, CURRENCY, Category, Product, UNIVERSES, Universe, isOnSale } from '../products';
+import { I18n, LANGS, TKey } from '../i18n';
+import { ThemeService } from '../theme';
 import { ProductService } from '../product.service';
 import { OrderRejectedError, OrderService, orderRef } from '../order.service';
 import { EMAIL_CONFIG, isEmailConfigured } from '../email.config';
@@ -22,6 +24,11 @@ export class Shop {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly productService = inject(ProductService);
   private readonly orderService = inject(OrderService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly i18n = inject(I18n);
+  readonly theme = inject(ThemeService);
+  readonly t = this.i18n.t.bind(this.i18n);
+  readonly langs = LANGS;
 
   readonly currency = CURRENCY;
   readonly isOnSale = isOnSale;
@@ -32,15 +39,41 @@ export class Shop {
   // ---------- Catalog ----------
   readonly products = signal<Product[]>([]);
   readonly loadState = signal<LoadState>('loading');
-  readonly activeCategory = signal<string>('');
+  readonly activeCategory = signal<Category | ''>('');
+  readonly categories = CATEGORIES;
 
   readonly bestSellers = computed(() => this.products().filter((p) => p.isBestSeller));
-  readonly categories = computed(() =>
-    [...new Set(this.products().map((p) => p.category).filter(Boolean))].sort(),
-  );
+  readonly categoryCounts = computed(() => countBy(this.products(), (p) => p.category));
   readonly filteredProducts = computed(() => {
     const cat = this.activeCategory();
     return cat ? this.products().filter((p) => p.category === cat) : this.products();
+  });
+
+  // ---------- Universes (Anime, Marvel…) and their sub-categories ----------
+  readonly activeUniverse = signal<Universe | ''>('');
+  readonly universeCategory = signal<Category | ''>('');
+
+  readonly universeTiles = computed(() =>
+    UNIVERSES.map((id) => {
+      const items = this.products().filter((p) => p.universe === id);
+      return { id, count: items.length, cover: universeImage(id) };
+    }),
+  );
+  /** Products of the open universe. */
+  private readonly universeProducts = computed(() =>
+    this.products().filter((p) => p.universe === this.activeUniverse()),
+  );
+  /** Sub-categories that have products in the open universe, with counts. */
+  readonly universeCategories = computed(() => {
+    const counts = countBy(this.universeProducts(), (p) => p.category);
+    return [...CATEGORIES, ''].filter((c) => counts[c]).map((c) => ({ id: c as Category | '', count: counts[c] }));
+  });
+  /** The open universe's products, grouped by sub-category (or just one group when a chip is picked). */
+  readonly universeGroups = computed(() => {
+    const pick = this.universeCategory();
+    return this.universeCategories()
+      .filter((c) => !pick || c.id === pick)
+      .map((c) => ({ id: c.id, products: this.universeProducts().filter((p) => p.category === c.id) }));
   });
 
   // ---------- Order window ----------
@@ -66,9 +99,69 @@ export class Shop {
     if (!this.productService.configured) {
       // Not connected to Supabase yet: the starter products are pre-rendered as-is.
       this.loadProducts();
-    } else {
-      afterNextRender(() => this.loadProducts());
     }
+    afterNextRender(() => {
+      this.i18n.restore();
+      if (this.productService.configured) this.loadProducts();
+
+      // An opened universe is part of the address (e.g. /#anime), so the phone's
+      // Back button closes it, and a link like /#marvel opens it directly.
+      const fromAddress = () => {
+        const u = universeFromHash(location.hash);
+        if (u === this.activeUniverse()) return;
+        this.activeUniverse.set(u);
+        this.universeCategory.set('');
+        // Back to the plain address → show the universes again; a menu link (#products…) scrolls on its own.
+        if (u || !location.hash) this.scrollTo('universes');
+      };
+      const initial = universeFromHash(location.hash);
+      if (initial) {
+        this.activeUniverse.set(initial);
+        this.scrollTo('universes');
+      }
+      window.addEventListener('popstate', fromAddress);
+      this.destroyRef.onDestroy(() => window.removeEventListener('popstate', fromAddress));
+    });
+  }
+
+  catLabel(c: Category | ''): string {
+    return this.t(c ? (`cat.${c}` as TKey) : 'cat.other');
+  }
+
+  readonly universeImage = universeImage;
+  readonly universeBanner = universeBanner;
+
+  uniLabel(u: Universe | ''): string {
+    return this.t(u ? (`uni.${u}` as TKey) : 'uni.other');
+  }
+
+  countLabel(n: number): string {
+    return n === 1 ? this.t('uni.item') : this.t('uni.items', { n });
+  }
+
+  openUniverse(u: Universe): void {
+    if (isPlatformBrowser(this.platformId) && location.hash !== '#' + u) {
+      history.pushState({ universe: u }, '', '#' + u);
+    }
+    this.activeUniverse.set(u);
+    this.universeCategory.set('');
+    this.scrollTo('universes');
+  }
+
+  closeUniverse(): void {
+    if (isPlatformBrowser(this.platformId) && universeFromHash(location.hash)) {
+      if (history.state?.universe) {
+        history.back(); // returns to the page before, like the phone's Back button
+      } else {
+        history.replaceState(null, '', location.pathname + location.search); // opened from a shared link
+      }
+    }
+    this.activeUniverse.set('');
+    this.scrollTo('universes');
+  }
+
+  setUniverseCategory(c: Category | ''): void {
+    this.universeCategory.set(this.universeCategory() === c ? '' : c);
   }
 
   async loadProducts(): Promise<void> {
@@ -82,7 +175,7 @@ export class Shop {
     }
   }
 
-  setCategory(cat: string): void {
+  setCategory(cat: Category): void {
     this.activeCategory.set(this.activeCategory() === cat ? '' : cat);
   }
 
@@ -110,8 +203,12 @@ export class Shop {
   }
 
   scrollToProducts(): void {
+    this.scrollTo('products');
+  }
+
+  private scrollTo(id: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }
 
   async submitOrder(): Promise<void> {
@@ -119,18 +216,18 @@ export class Shop {
     if (!product || !product.inStock) return;
 
     if (!this.customerName().trim() || !this.customerPhone().trim() || !this.customerAddress().trim()) {
-      this.errorMessage.set('Please fill in your name, phone and address.');
+      this.errorMessage.set(this.t('order.errFields'));
       return;
     }
 
     if (product.colors.length && !this.color()) {
-      this.errorMessage.set('Please choose a colour.');
+      this.errorMessage.set(this.t('order.errColour'));
       return;
     }
 
     const canSave = this.orderService.configured;
     if (!canSave && !isEmailConfigured()) {
-      this.errorMessage.set('Order delivery is not configured yet. Please contact us directly on Instagram.');
+      this.errorMessage.set(this.t('order.errNotConfigured'));
       return;
     }
 
@@ -160,7 +257,7 @@ export class Shop {
       } catch (err) {
         if (err instanceof OrderRejectedError) {
           // Sold out, hidden or wrong colour: tell the customer, don't email.
-          this.errorMessage.set(err.message);
+          this.errorMessage.set(this.i18n.dbMessage(err.message));
           this.sendState.set('error');
           return;
         }
@@ -198,7 +295,7 @@ export class Shop {
       this.sendState.set('success');
       this.resetForm();
     } else {
-      this.errorMessage.set('Sorry, the order could not be sent. Please try again, or DM us on Instagram.');
+      this.errorMessage.set(this.t('order.errFailed'));
       this.sendState.set('error');
     }
   }
@@ -209,4 +306,29 @@ export class Shop {
     this.customerAddress.set('');
     this.notes.set('');
   }
+}
+
+/** "#anime" → 'anime'; anything else → ''. */
+const universeFromHash = (hash: string): Universe | '' => {
+  const id = hash.replace(/^#/, '');
+  return (UNIVERSES as readonly string[]).includes(id) ? (id as Universe) : '';
+};
+
+/** The universe's photo, in public/universes/ (e.g. anime.jpg). */
+export const universeImage = (u: Universe): string => `universes/${u}.jpg`;
+
+/** Banner shown when a universe is opened; universes not listed reuse their tile photo. */
+const UNIVERSE_BANNERS: Partial<Record<Universe, string>> = {
+  anime: 'universes/anime-banner.jpg',
+  marvel: 'universes/marvel-banner.jpg',
+  disney: 'universes/disney-banner.jpg',
+  samurai: 'universes/samurai-banner.jpg',
+};
+export const universeBanner = (u: Universe): string => UNIVERSE_BANNERS[u] ?? universeImage(u);
+
+/** Counts items per key. */
+function countBy<T>(items: T[], key: (item: T) => string): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const item of items) counts[key(item)] = (counts[key(item)] ?? 0) + 1;
+  return counts;
 }

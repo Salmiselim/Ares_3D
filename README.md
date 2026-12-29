@@ -49,6 +49,26 @@ Go to **`/admin`** on the site (for example
   sale prices, colours and specs, mark items **sold out**, and change their
   order. You can also see how many orders each product has.
 
+**Categories and universes:** every product has one of the fixed
+**categories** (Figurines, Katanas, Keychains, Masks, Props) and can belong to a
+**universe** (Anime, Marvel, Disney, Samurai). Pick both in the product editor.
+The home page has a **Shop by universe** section: open a universe (e.g.
+Anime) to see its products grouped by category (Anime · Keychains, Anime ·
+Figurines…). To add a category or universe, add it in
+`src/app/products.ts`, in `src/app/i18n.ts` (its English and French name)
+and in the `CATEGORIES & UNIVERSES` part of `supabase/setup.sql`.
+
+**French / English:** visitors switch language with the **EN | FR** button at
+the top. The choice is remembered, and French browsers open in French. All
+shop text is in [`src/app/i18n.ts`](src/app/i18n.ts). Product names and
+descriptions are shown as you type them in the admin.
+
+**Dark mode:** the shop and admin follow the phone or computer's own
+light/dark setting. The sun/moon button next to **EN | FR** switches it, with a
+short fade, and remembers the choice. Choosing the same mode as the device
+goes back to automatic. The dark colours are in `src/styles.css` under
+`:root[data-theme='dark']`.
+
 **Best sellers are automatic:** the 3 products with the most orders
 (cancelled orders don't count) get the ★ Best seller tag and appear in the
 Best sellers section at the top of the shop. To show more or fewer, change
@@ -200,9 +220,11 @@ Rebuild only when you change the code.
 | `src/app/order.service.ts`      | Saving and loading orders                 |
 | `src/app/custom-request.service.ts` | Saving and loading custom requests    |
 | `src/app/shop/custom-request-form/` | The “Have a custom idea?” form        |
-| `src/app/products.ts`           | Product fields + starter products         |
+| `src/app/products.ts`           | Product fields, categories, universes     |
+| `src/app/i18n.ts`               | All shop text in English and French       |
 | `vercel.json`                   | Vercel build settings                     |
-| `src/styles.css`                | Brand colours, fonts, buttons             |
+| `src/styles.css`                | Brand colours (light + dark), fonts, buttons |
+| `src/app/theme.ts`              | Light / dark mode switch                  |
 | `public/logo.jpg`               | Your logo                                 |
 
 ---

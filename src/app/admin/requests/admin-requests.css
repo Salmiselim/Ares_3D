@@ -8,6 +8,12 @@
   --st-done: #2e8b4e;     --st-done-bg: #e3f4e8;
   --st-declined: #8a8a8a; --st-declined-bg: #eeeeee;
 }
+:host-context(html[data-theme='dark']) {
+  --st-quoted: #7fb0ec;   --st-quoted-bg: #17283d;
+  --st-accepted: #b79af0; --st-accepted-bg: #2a2140;
+  --st-done: #77d197;     --st-done-bg: #15301f;
+  --st-declined: #a3abab; --st-declined-bg: #232c2c;
+}
 
 .order[data-status='quoted'] { --st-color: var(--st-quoted); }
 .order[data-status='accepted'] { --st-color: var(--st-accepted); }

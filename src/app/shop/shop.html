@@ -25,45 +25,113 @@
   </a>
 
   <nav class="site-nav">
-    <a href="#products">Products</a>
-    <a href="#custom">Custom</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
+    <a href="#universes">{{ t('nav.universes') }}</a>
+    <a href="#products">{{ t('nav.products') }}</a>
+    <a href="#custom">{{ t('nav.custom') }}</a>
+    <a href="#about">{{ t('nav.about') }}</a>
+    <a href="#contact">{{ t('nav.contact') }}</a>
     <a [href]="instagramUrl" target="_blank" rel="noopener" class="nav-ig" aria-label="Instagram">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
         <path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.8.25 2.23.42a3.7 3.7 0 0 1 1.37.9c.4.4.7.85.9 1.37.16.42.36 1.05.41 2.22.06 1.26.07 1.64.07 4.85s0 3.6-.07 4.85c-.05 1.17-.25 1.8-.42 2.22a3.7 3.7 0 0 1-.9 1.38c-.4.4-.85.7-1.37.9-.42.16-1.05.36-2.22.41-1.26.06-1.64.07-4.85.07s-3.6 0-4.85-.07c-1.17-.05-1.8-.25-2.22-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.37c-.16-.42-.36-1.05-.41-2.22C2.2 15.6 2.2 15.22 2.2 12s0-3.6.07-4.85c.05-1.17.25-1.8.42-2.22.2-.52.5-.97.9-1.38.4-.4.85-.7 1.37-.9.42-.16 1.05-.36 2.22-.41C8.4 2.2 8.78 2.2 12 2.2zm0 1.95c-3.15 0-3.51 0-4.74.07-1.07.05-1.65.23-2.04.38-.51.2-.88.44-1.26.82-.38.38-.62.75-.82 1.26-.15.39-.33.97-.38 2.04-.06 1.23-.07 1.6-.07 4.74s0 3.5.07 4.74c.05 1.07.23 1.65.38 2.04.2.51.44.88.82 1.26.38.38.75.62 1.26.82.39.15.97.33 2.04.38 1.23.06 1.6.07 4.74.07s3.5 0 4.74-.07c1.07-.05 1.65-.23 2.04-.38.51-.2.88-.44 1.26-.82.38-.38.62-.75.82-1.26.15-.39.33-.97.38-2.04.06-1.23.07-1.6.07-4.74s0-3.5-.07-4.74c-.05-1.07-.23-1.65-.38-2.04a3.4 3.4 0 0 0-.82-1.26 3.4 3.4 0 0 0-1.26-.82c-.39-.15-.97-.33-2.04-.38C15.5 4.16 15.15 4.15 12 4.15zm0 3.32a4.53 4.53 0 1 1 0 9.06 4.53 4.53 0 0 1 0-9.06zm0 1.95a2.58 2.58 0 1 0 0 5.16 2.58 2.58 0 0 0 0-5.16zm4.75-2.5a1.06 1.06 0 1 1 0 2.12 1.06 1.06 0 0 1 0-2.12z"/>
       </svg>
     </a>
+    <button type="button" class="theme-toggle" (click)="theme.toggle()"
+            [attr.aria-label]="theme.theme() === 'dark' ? t('nav.toLight') : t('nav.toDark')"
+            [title]="theme.theme() === 'dark' ? t('nav.toLight') : t('nav.toDark')">
+      <!-- Sun (shown in dark mode) and moon (shown in light mode); they swap with a small turn. -->
+      <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M20.2 14.6A8.5 8.5 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>
+      </svg>
+    </button>
+    <div class="lang-switch" role="group" [attr.aria-label]="t('nav.language')">
+      @for (l of langs; track l) {
+        <button type="button" [class.active]="i18n.lang() === l" [attr.aria-pressed]="i18n.lang() === l"
+                (click)="i18n.set(l)">{{ l.toUpperCase() }}</button>
+      }
+    </div>
   </nav>
 </header>
 
 <!-- HERO -->
 <section id="top" class="hero">
   <div class="hero-inner">
-    <p class="hero-eyebrow">Made-to-order in Tunisia</p>
+    <p class="hero-eyebrow">{{ t('hero.eyebrow') }}</p>
     <h1 class="hero-title">
-      Custom <span class="accent">3D-printed</span><br>
-      products, crafted for you.
+      {{ t('hero.title1') }} <span class="accent">{{ t('hero.title2') }}</span><br>
+      {{ t('hero.title3') }}
     </h1>
-    <p class="hero-sub">
-      Keychains, miniatures, phone stands and one-off figurines —
-      designed and printed in our studio. Pick a product, place your order,
-      we ship within 3–5 days.
-    </p>
+    <p class="hero-sub">{{ t('hero.sub') }}</p>
     <div class="hero-cta">
-      <button class="btn btn-primary" (click)="scrollToProducts()">Browse products</button>
-      <a [href]="instagramUrl" target="_blank" rel="noopener" class="btn btn-ghost">See our work on Instagram</a>
+      <button class="btn btn-primary" (click)="scrollToProducts()">{{ t('hero.browse') }}</button>
+      <a [href]="instagramUrl" target="_blank" rel="noopener" class="btn btn-ghost">{{ t('hero.instagram') }}</a>
     </div>
   </div>
   <div class="hero-glow" aria-hidden="true"></div>
+</section>
+
+<!-- SHOP BY UNIVERSE -->
+<section id="universes" class="products universes">
+  @if (activeUniverse(); as u) {
+    <div class="universe-head" [attr.data-universe]="u">
+      <img class="universe-banner" [src]="universeBanner(u)" alt="" />
+      <button type="button" class="back-link" (click)="closeUniverse()">{{ t('uni.back') }}</button>
+      <h2>{{ uniLabel(u) }}</h2>
+    </div>
+
+    @if (universeCategories().length) {
+      @if (universeCategories().length > 1) {
+        <div class="category-chips" role="group" [attr.aria-label]="t('products.filter')">
+          <button type="button" class="chip" [class.active]="!universeCategory()" (click)="universeCategory.set('')">{{ t('cat.all') }}</button>
+          @for (c of universeCategories(); track c.id) {
+            <button type="button" class="chip" [class.active]="universeCategory() === c.id" (click)="setUniverseCategory(c.id)">
+              {{ catLabel(c.id) }} <span class="chip-count">{{ c.count }}</span>
+            </button>
+          }
+        </div>
+      }
+      @for (g of universeGroups(); track g.id) {
+        <div class="sub-group">
+          <h3 class="sub-title">{{ uniLabel(u) }} · <span class="accent">{{ catLabel(g.id) }}</span></h3>
+          <div class="product-grid">
+            @for (p of g.products; track p.id) {
+              <ng-container *ngTemplateOutlet="card; context: { $implicit: p }" />
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <p class="load-error">{{ t('uni.empty') }}</p>
+    }
+    <div class="universe-foot">
+      <button type="button" class="btn btn-ghost" (click)="closeUniverse()">{{ t('uni.back') }}</button>
+    </div>
+  } @else {
+    <div class="section-head">
+      <h2>{{ t('uni.title1') }} <span class="accent">{{ t('uni.title2') }}</span></h2>
+      <p>{{ t('uni.sub') }}</p>
+    </div>
+    <div class="universe-grid">
+      @for (tile of universeTiles(); track tile.id) {
+        <button type="button" class="universe-tile" [attr.data-universe]="tile.id" (click)="openUniverse(tile.id)">
+          @if (tile.cover) { <img [src]="tile.cover" alt="" loading="lazy" /> }
+          <span class="universe-name">{{ uniLabel(tile.id) }}</span>
+          <span class="universe-count">{{ tile.count ? countLabel(tile.count) : t('uni.soon') }}</span>
+        </button>
+      }
+    </div>
+  }
 </section>
 
 <!-- BEST SELLERS -->
 @if (bestSellers().length) {
   <section id="best-sellers" class="products best-sellers">
     <div class="section-head">
-      <h2>Best <span class="accent">sellers</span></h2>
-      <p>Our customers' favourites.</p>
+      <h2>{{ t('best.title1') }} <span class="accent">{{ t('best.title2') }}</span></h2>
+      <p>{{ t('best.sub') }}</p>
     </div>
     <div class="product-grid">
       @for (p of bestSellers(); track p.id) {
@@ -76,18 +144,18 @@
 <!-- PRODUCTS -->
 <section id="products" class="products">
   <div class="section-head">
-    <h2>Our products</h2>
-    <p>Tap a card to place an order. Custom requests welcome.</p>
+    <h2>{{ t('products.title') }}</h2>
+    <p>{{ t('products.sub') }}</p>
   </div>
 
-  @if (categories().length > 1) {
-    <div class="category-chips" role="group" aria-label="Filter by category">
-      <button type="button" class="chip" [class.active]="!activeCategory()" (click)="activeCategory.set('')">All</button>
-      @for (c of categories(); track c) {
-        <button type="button" class="chip" [class.active]="activeCategory() === c" (click)="setCategory(c)">{{ c }}</button>
-      }
-    </div>
-  }
+  <div class="category-chips" role="group" [attr.aria-label]="t('products.filter')">
+    <button type="button" class="chip" [class.active]="!activeCategory()" (click)="activeCategory.set('')">{{ t('cat.all') }}</button>
+    @for (c of categories; track c) {
+      <button type="button" class="chip" [class.active]="activeCategory() === c" (click)="setCategory(c)">
+        {{ catLabel(c) }} <span class="chip-count">{{ categoryCounts()[c] || 0 }}</span>
+      </button>
+    }
+  </div>
 
   @switch (loadState()) {
     @case ('loading') {
@@ -99,8 +167,8 @@
     }
     @case ('error') {
       <div class="load-error">
-        <p>We couldn't load the products right now.</p>
-        <button class="btn btn-primary btn-sm" (click)="loadProducts()">Try again</button>
+        <p>{{ t('products.loadError') }}</p>
+        <button class="btn btn-primary btn-sm" (click)="loadProducts()">{{ t('products.retry') }}</button>
       </div>
     }
     @default {
@@ -110,8 +178,10 @@
             <ng-container *ngTemplateOutlet="card; context: { $implicit: p }" />
           }
         </div>
+      } @else if (activeCategory(); as c) {
+        <p class="load-error">{{ t('cat.empty', { cat: catLabel(c).toLowerCase() }) }}</p>
       } @else {
-        <p class="load-error">New products are coming soon — follow us on Instagram.</p>
+        <p class="load-error">{{ t('products.none') }}</p>
       }
     }
   }
@@ -120,13 +190,13 @@
 <ng-template #card let-p>
   <article class="product-card" [class.sold-out]="!p.inStock" (click)="openOrder(p)">
     @if (!p.inStock) {
-      <span class="badge badge-muted">Sold out</span>
+      <span class="badge badge-muted">{{ t('card.soldOut') }}</span>
     } @else if (p.badge) {
       <span class="badge">{{ p.badge }}</span>
     } @else if (isOnSale(p)) {
-      <span class="badge badge-sale">Sale</span>
+      <span class="badge badge-sale">{{ t('card.sale') }}</span>
     } @else if (p.isBestSeller) {
-      <span class="badge">Best seller</span>
+      <span class="badge">{{ t('card.bestSeller') }}</span>
     }
 
     <div class="product-media">
@@ -142,7 +212,11 @@
     </div>
 
     <div class="product-body">
-      @if (p.category) { <span class="product-cat">{{ p.category }}</span> }
+      @if (p.category || p.universe) {
+        <span class="product-cat">
+          {{ p.universe ? uniLabel(p.universe) : '' }}{{ p.universe && p.category ? ' · ' : '' }}{{ p.category ? catLabel(p.category) : '' }}
+        </span>
+      }
       <h3 class="product-name">{{ p.name }}</h3>
       <p class="product-desc">{{ p.description }}</p>
       <div class="product-foot">
@@ -151,7 +225,7 @@
           @if (isOnSale(p)) { <s class="old-price">{{ p.oldPrice }} {{ currency }}</s> }
         </span>
         <button class="btn btn-primary btn-sm" [disabled]="!p.inStock" (click)="$event.stopPropagation(); openOrder(p)">
-          {{ p.inStock ? 'Order' : 'Sold out' }}
+          {{ p.inStock ? t('card.order') : t('card.soldOut') }}
         </button>
       </div>
     </div>
@@ -161,14 +235,12 @@
 <!-- ABOUT -->
 <section id="about" class="about">
   <div class="about-inner">
-    <h2>About <span class="accent">ARES</span></h2>
+    <h2>{{ t('about.title') }}<span class="accent">ARES</span></h2>
     <p>
-      We're a small Tunisian studio obsessed with bringing ideas to life
-      one layer at a time. Every order is printed, finished and packed
-      by hand. Have a custom idea?
-      <a href="#custom">Send it to us below</a> or DM us on
+      {{ t('about.text1') }}
+      <a href="#custom">{{ t('about.link1') }}</a> {{ t('about.text2') }}
       <a [href]="instagramUrl" target="_blank" rel="noopener">Instagram</a>
-      with your reference image — we'll quote you back the same day.
+      {{ t('about.text3') }}
     </p>
   </div>
 </section>
@@ -184,18 +256,19 @@
         <span class="brand-name">ARES</span>
         <span class="brand-sub">3D STUDIO</span>
       </div>
-      <p class="footer-tag">Custom 3D prints, made to order.</p>
+      <p class="footer-tag">{{ t('footer.tag') }}</p>
     </div>
     <div>
-      <h4>Contact</h4>
+      <h4>{{ t('footer.contact') }}</h4>
       <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
       <a [href]="instagramUrl" target="_blank" rel="noopener">&#64;ares.3d.studio</a>
     </div>
     <div>
-      <h4>Quick links</h4>
-      <a href="#products">Products</a>
-      <a href="#custom">Custom request</a>
-      <a href="#about">About</a>
+      <h4>{{ t('footer.links') }}</h4>
+      <a href="#universes">{{ t('nav.universes') }}</a>
+      <a href="#products">{{ t('nav.products') }}</a>
+      <a href="#custom">{{ t('footer.custom') }}</a>
+      <a href="#about">{{ t('nav.about') }}</a>
     </div>
   </div>
   <div class="footer-bar">
@@ -207,17 +280,17 @@
 @if (selectedProduct(); as p) {
   <div class="modal-backdrop" (click)="closeOrder()">
     <div class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-      <button class="modal-close" (click)="closeOrder()" aria-label="Close">×</button>
+      <button class="modal-close" (click)="closeOrder()" [attr.aria-label]="t('order.close')">×</button>
 
       @if (sendState() === 'success') {
         <div class="modal-success">
           <div class="success-icon">✓</div>
-          <h3>Order sent!</h3>
-          <p>Thanks — we received your order for <strong>{{ p.name }}</strong>. We'll reach out on your phone shortly to confirm.</p>
+          <h3>{{ t('order.sent') }}</h3>
+          <p>{{ t('order.thanks1') }} <strong>{{ p.name }}</strong>. {{ t('order.thanks2') }}</p>
           @if (orderRefShown()) {
-            <p class="order-ref">Your order number: <strong>#{{ orderRefShown() }}</strong></p>
+            <p class="order-ref">{{ t('order.number') }} <strong>#{{ orderRefShown() }}</strong></p>
           }
-          <button class="btn btn-primary" (click)="closeOrder()">Close</button>
+          <button class="btn btn-primary" (click)="closeOrder()">{{ t('order.close') }}</button>
         </div>
       } @else {
         @if (p.images.length) {
@@ -226,7 +299,7 @@
             @if (p.images.length > 1) {
               <div class="gallery-thumbs">
                 @for (img of p.images; track img; let i = $index) {
-                  <button type="button" [class.active]="i === activeImage()" (click)="activeImage.set(i)" [attr.aria-label]="'Photo ' + (i + 1)">
+                  <button type="button" [class.active]="i === activeImage()" (click)="activeImage.set(i)" [attr.aria-label]="t('order.photo', { n: i + 1 })">
                     <img [src]="img" alt="" />
                   </button>
                 }
@@ -237,7 +310,7 @@
 
         <h3 class="modal-title">{{ p.name }}</h3>
         <p class="modal-sub">
-          {{ p.price }} {{ currency }} per unit
+          {{ p.price }} {{ currency }} {{ t('order.perUnit') }}
           @if (isOnSale(p)) { <s class="old-price">{{ p.oldPrice }} {{ currency }}</s> }
         </p>
 
@@ -245,29 +318,29 @@
 
         @if (p.material || p.dimensions || p.leadTime) {
           <dl class="spec-list">
-            @if (p.material) { <div><dt>Material</dt><dd>{{ p.material }}</dd></div> }
-            @if (p.dimensions) { <div><dt>Size</dt><dd>{{ p.dimensions }}</dd></div> }
-            @if (p.leadTime) { <div><dt>Ready in</dt><dd>{{ p.leadTime }}</dd></div> }
+            @if (p.material) { <div><dt>{{ t('order.material') }}</dt><dd>{{ p.material }}</dd></div> }
+            @if (p.dimensions) { <div><dt>{{ t('order.size') }}</dt><dd>{{ p.dimensions }}</dd></div> }
+            @if (p.leadTime) { <div><dt>{{ t('order.readyIn') }}</dt><dd>{{ p.leadTime }}</dd></div> }
           </dl>
         }
 
         @if (!p.inStock) {
-          <p class="form-error">This product is sold out for now. DM us on Instagram to be told when it's back.</p>
+          <p class="form-error">{{ t('order.soldOut') }}</p>
         } @else {
 
         <form (ngSubmit)="submitOrder()" #orderForm="ngForm" class="order-form">
           <label>
-            <span>Quantity</span>
+            <span>{{ t('order.quantity') }}</span>
             <div class="qty">
-              <button type="button" (click)="changeQty(-1)" aria-label="Decrease">−</button>
+              <button type="button" (click)="changeQty(-1)" [attr.aria-label]="t('order.decrease')">−</button>
               <span>{{ quantity() }}</span>
-              <button type="button" (click)="changeQty(1)" aria-label="Increase">+</button>
+              <button type="button" (click)="changeQty(1)" [attr.aria-label]="t('order.increase')">+</button>
             </div>
           </label>
 
           @if (p.colors.length) {
             <label>
-              <span>Colour</span>
+              <span>{{ t('order.colour') }}</span>
               <div class="color-options">
                 @for (c of p.colors; track c) {
                   <button type="button" class="chip" [class.active]="color() === c" (click)="color.set(c)">{{ c }}</button>
@@ -277,27 +350,27 @@
           }
 
           <label>
-            <span>Your name</span>
+            <span>{{ t('order.name') }}</span>
             <input type="text" [ngModel]="customerName()" (ngModelChange)="customerName.set($event)" name="name" required autocomplete="name" />
           </label>
 
           <label>
-            <span>Phone</span>
+            <span>{{ t('order.phone') }}</span>
             <input type="tel" [ngModel]="customerPhone()" (ngModelChange)="customerPhone.set($event)" name="phone" required autocomplete="tel" placeholder="+216 …" />
           </label>
 
           <label>
-            <span>Shipping address</span>
+            <span>{{ t('order.address') }}</span>
             <textarea [ngModel]="customerAddress()" (ngModelChange)="customerAddress.set($event)" name="address" required rows="2" autocomplete="street-address"></textarea>
           </label>
 
           <label>
-            <span>Notes (optional)</span>
-            <textarea [ngModel]="notes()" (ngModelChange)="notes.set($event)" name="notes" rows="2" placeholder="Customisation, colour, reference picture link…"></textarea>
+            <span>{{ t('order.notes') }}</span>
+            <textarea [ngModel]="notes()" (ngModelChange)="notes.set($event)" name="notes" rows="2" [placeholder]="t('order.notesPlaceholder')"></textarea>
           </label>
 
           <div class="order-total">
-            <span>Total</span>
+            <span>{{ t('order.total') }}</span>
             <strong>{{ orderTotal() }} {{ currency }}</strong>
           </div>
 
@@ -306,7 +379,7 @@
           }
 
           <button type="submit" class="btn btn-primary btn-block" [disabled]="sendState() === 'sending'">
-            @if (sendState() === 'sending') { Sending… } @else { Place order }
+            {{ sendState() === 'sending' ? t('order.sending') : t('order.place') }}
           </button>
         </form>
         }

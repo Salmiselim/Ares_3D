@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import type { Session } from '@supabase/supabase-js';
 
 import { SupabaseService } from '../supabase.service';
+import { ThemeService } from '../theme';
 import { AdminOrders } from './orders/admin-orders';
 import { AdminProducts } from './products/admin-products';
 import { AdminRequests } from './requests/admin-requests';
@@ -22,10 +23,11 @@ type Tab = 'orders' | 'requests' | 'products';
   imports: [FormsModule, RouterLink, AdminOrders, AdminRequests, AdminProducts],
   templateUrl: './admin.html',
   styleUrls: ['./admin-shared.css'],
-  styles: [':host { min-height: 100vh; background: #f6f3ec; }'],
+  styles: [':host { display: block; min-height: 100vh; background: var(--ares-admin-bg); }'],
 })
 export class Admin {
   private readonly supabase = inject(SupabaseService);
+  readonly theme = inject(ThemeService);
 
   readonly configured = this.supabase.configured;
   readonly adminEmail = this.supabase.adminEmail;

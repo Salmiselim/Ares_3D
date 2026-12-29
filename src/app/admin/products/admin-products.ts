@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { CURRENCY, Product, emptyProduct, isOnSale } from '../../products';
+import { CATEGORIES, CURRENCY, Product, UNIVERSES, emptyProduct, isOnSale } from '../../products';
 import { ProductService } from '../../product.service';
 import { OrderService } from '../../order.service';
 
@@ -52,13 +52,17 @@ export class AdminProducts implements OnInit {
       if (f === 'best' && !p.isBestSeller) return false;
       if (f === 'hidden' && p.isVisible) return false;
       if (f === 'soldout' && p.inStock) return false;
-      return !q || `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(q);
+      return !q || `${p.name} ${p.category} ${p.universe} ${p.description}`.toLowerCase().includes(q);
     });
   });
 
-  readonly categories = computed(() =>
-    [...new Set(this.products().map((p) => p.category).filter(Boolean))].sort(),
-  );
+  readonly categories = CATEGORIES;
+  readonly universes = UNIVERSES;
+
+  /** "keychains" → "Keychains". */
+  label(id: string): string {
+    return id.charAt(0).toUpperCase() + id.slice(1);
+  }
 
   // ---------- Editor ----------
   readonly draft = signal<Draft | null>(null);

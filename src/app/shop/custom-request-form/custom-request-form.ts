@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { CustomRequestService, MAX_REFERENCE_PHOTOS } from '../../custom-request.service';
 import { orderRef } from '../../order.service';
 import { EMAIL_CONFIG, isEmailConfigured } from '../../email.config';
+import { I18n } from '../../i18n';
 
 type SendState = 'idle' | 'sending' | 'success';
 
@@ -22,6 +23,8 @@ type SendState = 'idle' | 'sending' | 'success';
 export class CustomRequestForm {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly service = inject(CustomRequestService);
+  private readonly i18n = inject(I18n);
+  readonly t = this.i18n.t.bind(this.i18n);
 
   readonly instagramUrl = input('');
   readonly maxPhotos = MAX_REFERENCE_PHOTOS;
@@ -57,7 +60,7 @@ export class CustomRequestForm {
           this.photos.update((list) => [...list, url]);
         } catch (err) {
           console.error('Photo upload failed:', err);
-          this.error.set(`Could not upload ${file.name}. Try a JPG or PNG under 5 MB.`);
+          this.error.set(this.t('custom.errUpload', { file: file.name }));
         } finally {
           this.uploading.update((n) => n - 1);
         }
@@ -71,15 +74,15 @@ export class CustomRequestForm {
 
   async submit(): Promise<void> {
     if (!this.name.trim() || !this.phone.trim()) {
-      this.error.set('Please give your name and phone number so we can reply.');
+      this.error.set(this.t('custom.errContact'));
       return;
     }
     if (this.description.trim().length < 5) {
-      this.error.set('Tell us a bit about what you would like us to make.');
+      this.error.set(this.t('custom.errIdea'));
       return;
     }
     if (this.uploading()) {
-      this.error.set('Please wait for the photos to finish uploading.');
+      this.error.set(this.t('custom.errUploading'));
       return;
     }
     if (!isPlatformBrowser(this.platformId)) return;
@@ -153,7 +156,7 @@ export class CustomRequestForm {
       this.photos.set([]);
     } else {
       this.state.set('idle');
-      this.error.set('Sorry, your request could not be sent. Please try again, or DM us on Instagram.');
+      this.error.set(this.t('custom.errFailed'));
     }
   }
 

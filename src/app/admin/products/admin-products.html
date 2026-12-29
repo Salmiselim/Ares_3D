@@ -57,7 +57,9 @@
           <div class="row-meta">
             <span class="price">{{ p.price }} {{ currency }}</span>
             @if (isOnSale(p)) { <s>{{ p.oldPrice }} {{ currency }}</s> }
-            @if (p.category) { <span>· {{ p.category }}</span> }
+            @if (p.universe) { <span>· {{ label(p.universe) }}</span> }
+            @if (p.category) { <span>· {{ label(p.category) }}</span> }
+            @else { <span class="no-cat">· No category</span> }
             <span>· {{ p.images.length }} photo{{ p.images.length === 1 ? '' : 's' }}</span>
               <span>· {{ orderCounts()[p.id] || 0 }} order{{ (orderCounts()[p.id] || 0) === 1 ? '' : 's' }}</span>
           </div>
@@ -147,16 +149,24 @@
           <div class="two">
             <label>
               <span>Category</span>
-              <input type="text" name="category" [(ngModel)]="d.category" list="category-list" placeholder="e.g. Keychains" />
-              <datalist id="category-list">
-                @for (c of categories(); track c) { <option [value]="c"></option> }
-              </datalist>
+              <select name="category" [(ngModel)]="d.category">
+                <option value="">— Choose —</option>
+                @for (c of categories; track c) { <option [value]="c">{{ label(c) }}</option> }
+              </select>
             </label>
             <label>
-              <span>Ribbon</span>
-              <input type="text" name="badge" [(ngModel)]="d.badge" maxlength="24" placeholder="e.g. New, Limited" />
+              <span>Universe</span>
+              <select name="universe" [(ngModel)]="d.universe">
+                <option value="">None</option>
+                @for (u of universes; track u) { <option [value]="u">{{ label(u) }}</option> }
+              </select>
             </label>
           </div>
+          <p class="hint">The universe decides where it appears in “Shop by universe” on the home page (e.g. Anime → Keychains).</p>
+          <label>
+            <span>Ribbon</span>
+            <input type="text" name="badge" [(ngModel)]="d.badge" maxlength="24" placeholder="e.g. New, Limited" />
+          </label>
         </fieldset>
 
         <fieldset>

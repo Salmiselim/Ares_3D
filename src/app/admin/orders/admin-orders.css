@@ -10,6 +10,15 @@
   --st-delivered: #2e8b4e; --st-delivered-bg: #e3f4e8;
   --st-cancelled: #8a8a8a; --st-cancelled-bg: #eeeeee;
 }
+/* Dark mode: lighter status colours on deep tinted backgrounds */
+:host-context(html[data-theme='dark']) {
+  --st-new: #f0b25a;       --st-new-bg: #3a2b12;
+  --st-confirmed: #7fb0ec; --st-confirmed-bg: #17283d;
+  --st-printing: #b79af0;  --st-printing-bg: #2a2140;
+  --st-shipped: #7fd4d0;   --st-shipped-bg: #163636;
+  --st-delivered: #77d197; --st-delivered-bg: #15301f;
+  --st-cancelled: #a3abab; --st-cancelled-bg: #232c2c;
+}
 
 .stat.static { cursor: default; }
 .stat.static:hover { border-color: var(--ares-line); }
@@ -18,11 +27,11 @@
 .status-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .status-tabs button {
   padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--ares-line);
-  background: white; font-size: 0.82rem; font-weight: 600; color: var(--ares-ink);
+  background: var(--ares-surface); font-size: 0.82rem; font-weight: 600; color: var(--ares-ink);
 }
 .status-tabs button span {
   margin-left: 4px; padding: 0 6px; border-radius: 999px;
-  background: #ece8df; font-size: 0.72rem;
+  background: var(--ares-muted-bg); font-size: 0.72rem;
 }
 .status-tabs button:hover { border-color: var(--ares-teal); }
 .status-tabs button.active { background: var(--ares-teal); border-color: var(--ares-teal); color: white; }
@@ -32,7 +41,7 @@
 
 .order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .order {
-  background: white; border: 1px solid var(--ares-line); border-left: 5px solid var(--st-color, var(--ares-line));
+  background: var(--ares-surface); border: 1px solid var(--ares-line); border-left: 5px solid var(--st-color, var(--ares-line));
   border-radius: var(--radius-md); padding: 14px 18px;
 }
 .order[data-status='new'] { --st-color: var(--st-new); box-shadow: var(--shadow-md); }
@@ -84,7 +93,7 @@
   font: inherit; font-size: 0.88rem; padding: 7px 10px;
   border: 1.5px solid var(--ares-line); border-radius: var(--radius-sm); background: var(--ares-cream);
 }
-.status-select select:focus, .note-input:focus { outline: none; border-color: var(--ares-teal); background: white; }
+.status-select select:focus, .note-input:focus { outline: none; border-color: var(--ares-teal); background: var(--ares-surface); }
 .note-input { flex: 1; min-width: 180px; }
 
 @media (max-width: 820px) {

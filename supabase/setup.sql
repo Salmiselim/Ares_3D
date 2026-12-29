@@ -92,6 +92,12 @@ create policy "Admin can replace product photos" on storage.objects
   for update to authenticated
   using (bucket_id = 'product-images' and public.is_admin());
 
+-- Storage only deletes (or replaces) files the account can also see.
+drop policy if exists "Admin can see product photos" on storage.objects;
+create policy "Admin can see product photos" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'product-images' and public.is_admin());
+
 drop policy if exists "Admin can delete product photos" on storage.objects;
 create policy "Admin can delete product photos" on storage.objects
   for delete to authenticated
@@ -355,3 +361,31 @@ drop policy if exists "Admin can delete reference photos" on storage.objects;
 create policy "Admin can delete reference photos" on storage.objects
   for delete to authenticated
   using (bucket_id = 'custom-references' and public.is_admin());
+
+-- ============================================================
+-- CATEGORIES & UNIVERSES
+-- ------------------------------------------------------------
+-- Fixed product types (Figurines, Katanas, Keychains, Masks, Props) and the
+-- universes shown in "Shop by universe" (Anime, Marvel, Disney, Samurai).
+-- To add one, add it here AND in src/app/products.ts + src/app/i18n.ts.
+-- ============================================================
+
+alter table public.products add column if not exists universe text not null default '';
+
+-- Old free-text categories → the fixed ones (anything else becomes "no category").
+update public.products
+set category = case lower(trim(category))
+  when 'figurine' then 'figurines'  when 'figurines' then 'figurines'
+  when 'katana'   then 'katanas'    when 'katanas'   then 'katanas'
+  when 'keychain' then 'keychains'  when 'keychains' then 'keychains'
+  when 'mask'     then 'masks'      when 'masks'     then 'masks'
+  else '' end
+where category not in ('', 'figurines', 'katanas', 'keychains', 'masks', 'props');
+
+alter table public.products drop constraint if exists products_category_check;
+alter table public.products add constraint products_category_check
+  check (category in ('', 'figurines', 'katanas', 'keychains', 'masks', 'props'));
+
+alter table public.products drop constraint if exists products_universe_check;
+alter table public.products add constraint products_universe_check
+  check (universe in ('', 'anime', 'marvel', 'disney', 'samurai'));
