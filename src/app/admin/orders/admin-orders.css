@@ -1,0 +1,93 @@
+/* ============================================
+   Admin — Orders
+   ============================================ */
+
+:host {
+  --st-new: #d88e1f;      --st-new-bg: #fdf0da;
+  --st-confirmed: #2e6fb5; --st-confirmed-bg: #e4eefa;
+  --st-printing: #7a4fc0; --st-printing-bg: #efe8fa;
+  --st-shipped: #0f7373;  --st-shipped-bg: #e6f1f1;
+  --st-delivered: #2e8b4e; --st-delivered-bg: #e3f4e8;
+  --st-cancelled: #8a8a8a; --st-cancelled-bg: #eeeeee;
+}
+
+.stat.static { cursor: default; }
+.stat.static:hover { border-color: var(--ares-line); }
+.stat small { font-size: 0.9rem; color: var(--ares-orange-dark); }
+
+.status-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.status-tabs button {
+  padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--ares-line);
+  background: white; font-size: 0.82rem; font-weight: 600; color: var(--ares-ink);
+}
+.status-tabs button span {
+  margin-left: 4px; padding: 0 6px; border-radius: 999px;
+  background: #ece8df; font-size: 0.72rem;
+}
+.status-tabs button:hover { border-color: var(--ares-teal); }
+.status-tabs button.active { background: var(--ares-teal); border-color: var(--ares-teal); color: white; }
+.status-tabs button.active span { background: rgba(255, 255, 255, 0.25); }
+
+.empty { padding: 40px 0; }
+
+.order-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.order {
+  background: white; border: 1px solid var(--ares-line); border-left: 5px solid var(--st-color, var(--ares-line));
+  border-radius: var(--radius-md); padding: 14px 18px;
+}
+.order[data-status='new'] { --st-color: var(--st-new); box-shadow: var(--shadow-md); }
+.order[data-status='confirmed'] { --st-color: var(--st-confirmed); }
+.order[data-status='printing'] { --st-color: var(--st-printing); }
+.order[data-status='shipped'] { --st-color: var(--st-shipped); }
+.order[data-status='delivered'] { --st-color: var(--st-delivered); }
+.order[data-status='cancelled'] { --st-color: var(--st-cancelled); opacity: 0.7; }
+
+.order-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.order-top .ref { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 0.05em; margin-right: 10px; }
+.order-top .muted { font-size: 0.82rem; }
+
+.status-pill {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+}
+.status-pill[data-status='new'] { background: var(--st-new-bg); color: var(--st-new); }
+.status-pill[data-status='confirmed'] { background: var(--st-confirmed-bg); color: var(--st-confirmed); }
+.status-pill[data-status='printing'] { background: var(--st-printing-bg); color: var(--st-printing); }
+.status-pill[data-status='shipped'] { background: var(--st-shipped-bg); color: var(--st-shipped); }
+.status-pill[data-status='delivered'] { background: var(--st-delivered-bg); color: var(--st-delivered); }
+.status-pill[data-status='cancelled'] { background: var(--st-cancelled-bg); color: var(--st-cancelled); }
+
+.order-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 16px; }
+.label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--ares-orange-dark); margin-bottom: 2px;
+}
+.value { font-size: 0.92rem; }
+.value.pre { white-space: pre-line; }
+.total { font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; color: var(--ares-teal-dark); margin-top: 2px; }
+.contact { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; font-size: 0.85rem; }
+.contact a { color: var(--ares-teal); font-weight: 600; text-decoration: none; }
+.contact a:hover { text-decoration: underline; }
+
+.customer-notes {
+  margin-top: 12px; padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--ares-cream); font-size: 0.88rem; white-space: pre-line;
+}
+.customer-notes .label { display: inline; margin-right: 6px; }
+
+.order-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--ares-line);
+}
+.status-select { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; }
+.status-select select, .note-input {
+  font: inherit; font-size: 0.88rem; padding: 7px 10px;
+  border: 1.5px solid var(--ares-line); border-radius: var(--radius-sm); background: var(--ares-cream);
+}
+.status-select select:focus, .note-input:focus { outline: none; border-color: var(--ares-teal); background: white; }
+.note-input { flex: 1; min-width: 180px; }
+
+@media (max-width: 820px) {
+  .order-grid { grid-template-columns: 1fr; gap: 10px; }
+  .order-top { flex-wrap: wrap; }
+}

@@ -1,0 +1,295 @@
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+
+import { CURRENCY, Product, emptyProduct, isOnSale } from '../../products';
+import { ProductService } from '../../product.service';
+import { OrderService } from '../../order.service';
+
+type ListFilter = 'all' | 'best' | 'hidden' | 'soldout';
+
+/** The product being edited, plus the colours as editable text. */
+interface Draft extends Product {
+  colorsText: string;
+}
+
+@Component({
+  selector: 'app-admin-products',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './admin-products.html',
+  styleUrls: ['../admin-shared.css'],
+})
+export class AdminProducts implements OnInit {
+  private readonly service = inject(ProductService);
+  private readonly orders = inject(OrderService);
+
+  readonly currency = CURRENCY;
+  readonly isOnSale = isOnSale;
+
+  // ---------- Product list ----------
+  readonly products = signal<Product[]>([]);
+  readonly orderCounts = signal<Record<string, number>>({});
+  readonly loading = signal(false);
+  readonly listError = signal('');
+  readonly filter = signal<ListFilter>('all');
+  readonly search = signal('');
+
+  readonly stats = computed(() => {
+    const all = this.products();
+    return {
+      total: all.length,
+      visible: all.filter((p) => p.isVisible).length,
+      best: all.filter((p) => p.isBestSeller).length,
+      soldOut: all.filter((p) => !p.inStock).length,
+    };
+  });
+
+  readonly visibleList = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    const f = this.filter();
+    return this.products().filter((p) => {
+      if (f === 'best' && !p.isBestSeller) return false;
+      if (f === 'hidden' && p.isVisible) return false;
+      if (f === 'soldout' && p.inStock) return false;
+      return !q || `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(q);
+    });
+  });
+
+  readonly categories = computed(() =>
+    [...new Set(this.products().map((p) => p.category).filter(Boolean))].sort(),
+  );
+
+  // ---------- Editor ----------
+  readonly draft = signal<Draft | null>(null);
+  readonly saving = signal(false);
+  readonly uploading = signal(0);
+  readonly uploadSlots = computed(() => Array.from({ length: this.uploading() }));
+  readonly formError = signal('');
+  private removedImages: string[] = [];
+  private uploadedImages: string[] = [];
+
+  // ---------- Feedback ----------
+  readonly confirmDelete = signal<Product | null>(null);
+  readonly deleting = signal(false);
+  readonly toast = signal('');
+  private toastTimer?: ReturnType<typeof setTimeout>;
+
+  ngOnInit(): void {
+    this.loadProducts();
+  }
+
+  // ---------- List ----------
+
+  async loadProducts(): Promise<void> {
+    this.loading.set(true);
+    this.listError.set('');
+    try {
+      const [products, counts] = await Promise.all([
+        this.service.list(true),
+        this.orders.countsByProduct().catch(() => ({})),
+      ]);
+      this.products.set(products);
+      this.orderCounts.set(counts);
+    } catch (err: any) {
+      this.listError.set(err?.message || 'Could not load products.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  /** Flips visible / in stock straight from the list. */
+  async toggle(p: Product, field: 'isVisible' | 'inStock'): Promise<void> {
+    const value = !p[field];
+    this.patchLocal(p.id, { [field]: value });
+    try {
+      await this.service.setField(p.id, field, value);
+      const labels = {
+        isVisible: value ? 'now shown on the shop' : 'hidden from the shop',
+        inStock: value ? 'marked as in stock' : 'marked as sold out',
+      };
+      this.showToast(`${p.name}: ${labels[field]}`);
+    } catch (err: any) {
+      this.patchLocal(p.id, { [field]: !value });
+      this.showToast(`Could not save: ${err?.message || 'unknown error'}`);
+    }
+  }
+
+  /** Moves a product up or down in the shop order. */
+  async move(p: Product, delta: -1 | 1): Promise<void> {
+    const list = [...this.products()];
+    const from = list.findIndex((x) => x.id === p.id);
+    const to = from + delta;
+    if (from < 0 || to < 0 || to >= list.length) return;
+    [list[from], list[to]] = [list[to], list[from]];
+
+    const before = this.products();
+    const changed: Product[] = [];
+    const renumbered = list.map((x, i) => {
+      const sortOrder = (i + 1) * 10;
+      if (x.sortOrder === sortOrder) return x;
+      const updated = { ...x, sortOrder };
+      changed.push(updated);
+      return updated;
+    });
+    this.products.set(renumbered);
+    try {
+      await Promise.all(changed.map((x) => this.service.setField(x.id, 'sortOrder', x.sortOrder)));
+    } catch (err: any) {
+      this.products.set(before);
+      this.showToast(`Could not reorder: ${err?.message || 'unknown error'}`);
+    }
+  }
+
+  private patchLocal(id: string, patch: Partial<Product>): void {
+    this.products.update((list) => list.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  }
+
+  // ---------- Editor ----------
+
+  newProduct(): void {
+    const last = this.products().reduce((m, p) => Math.max(m, p.sortOrder), 0);
+    this.openEditor({ ...emptyProduct(), sortOrder: last + 10 });
+  }
+
+  edit(p: Product): void {
+    this.openEditor(p);
+  }
+
+  private openEditor(p: Product): void {
+    this.removedImages = [];
+    this.uploadedImages = [];
+    this.formError.set('');
+    this.draft.set({ ...p, images: [...p.images], colors: [...p.colors], colorsText: p.colors.join(', ') });
+  }
+
+  async closeEditor(): Promise<void> {
+    // Photos uploaded for a product that was never saved are cleaned up.
+    const orphans = this.uploadedImages;
+    this.uploadedImages = [];
+    this.removedImages = [];
+    this.draft.set(null);
+    if (orphans.length) await this.service.deleteImages(orphans);
+  }
+
+  async onFilesPicked(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    await this.uploadFiles(files);
+  }
+
+  async onDrop(event: DragEvent): Promise<void> {
+    event.preventDefault();
+    const files = Array.from(event.dataTransfer?.files ?? []).filter((f) => f.type.startsWith('image/'));
+    await this.uploadFiles(files);
+  }
+
+  private async uploadFiles(files: File[]): Promise<void> {
+    if (!files.length) return;
+    this.formError.set('');
+    this.uploading.update((n) => n + files.length);
+    await Promise.all(
+      files.map(async (file) => {
+        try {
+          const url = await this.service.uploadImage(file);
+          this.uploadedImages.push(url);
+          this.draft.update((d) => (d ? { ...d, images: [...d.images, url] } : d));
+        } catch (err: any) {
+          this.formError.set(`Could not upload ${file.name}: ${err?.message || 'unknown error'}`);
+        } finally {
+          this.uploading.update((n) => n - 1);
+        }
+      }),
+    );
+  }
+
+  removeImage(url: string): void {
+    this.draft.update((d) => (d ? { ...d, images: d.images.filter((u) => u !== url) } : d));
+    if (this.uploadedImages.includes(url)) {
+      this.uploadedImages = this.uploadedImages.filter((u) => u !== url);
+      this.service.deleteImages([url]);
+    } else {
+      this.removedImages.push(url);
+    }
+  }
+
+  /** Shifts a photo left/right; moving it to position 0 makes it the cover. */
+  moveImage(index: number, delta: number): void {
+    this.draft.update((d) => {
+      if (!d) return d;
+      const images = [...d.images];
+      const to = index + delta;
+      if (to < 0 || to >= images.length) return d;
+      const [img] = images.splice(index, 1);
+      images.splice(to, 0, img);
+      return { ...d, images };
+    });
+  }
+
+  async save(): Promise<void> {
+    const d = this.draft();
+    if (!d) return;
+
+    const price = Number(d.price);
+    const oldPrice = d.oldPrice == null || (d.oldPrice as unknown) === '' ? null : Number(d.oldPrice);
+    if (!d.name.trim()) return this.formError.set('Give the product a name.');
+    if (!Number.isFinite(price) || price < 0) return this.formError.set('Enter a valid price.');
+    if (oldPrice != null && (!Number.isFinite(oldPrice) || oldPrice < 0)) {
+      return this.formError.set('The "before" price must be a number, or left empty.');
+    }
+    if (this.uploading()) return this.formError.set('Wait for the photos to finish uploading.');
+
+    const { colorsText, ...product } = d;
+    const toSave: Product = {
+      ...product,
+      price,
+      oldPrice,
+      colors: colorsText.split(',').map((c) => c.trim()).filter(Boolean),
+    };
+
+    this.saving.set(true);
+    this.formError.set('');
+    try {
+      const saved = await this.service.save(toSave);
+      const isNew = !d.id;
+      this.products.update((list) =>
+        isNew ? [...list, saved] : list.map((x) => (x.id === saved.id ? saved : x)),
+      );
+      const removed = this.removedImages;
+      this.uploadedImages = [];
+      this.removedImages = [];
+      this.draft.set(null);
+      this.showToast(isNew ? `${saved.name} added to the shop` : `${saved.name} saved`);
+      if (removed.length) await this.service.deleteImages(removed);
+    } catch (err: any) {
+      this.formError.set(`Could not save: ${err?.message || 'unknown error'}`);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  // ---------- Delete ----------
+
+  async doDelete(): Promise<void> {
+    const p = this.confirmDelete();
+    if (!p) return;
+    this.deleting.set(true);
+    try {
+      await this.service.remove(p);
+      this.products.update((list) => list.filter((x) => x.id !== p.id));
+      this.confirmDelete.set(null);
+      this.showToast(`${p.name} deleted`);
+    } catch (err: any) {
+      this.showToast(`Could not delete: ${err?.message || 'unknown error'}`);
+    } finally {
+      this.deleting.set(false);
+    }
+  }
+
+  private showToast(message: string): void {
+    this.toast.set(message);
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.toast.set(''), 3200);
+  }
+}

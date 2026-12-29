@@ -1,7 +1,8 @@
 # ARES 3D Studio — Website
 
-Single-page shopfront for ARES 3D Studio. No backend — customer orders are
-delivered straight to your inbox using EmailJS.
+Shopfront for ARES 3D Studio. Customer orders are saved in a free Supabase
+database **and** emailed to your inbox (EmailJS). Products and orders are
+managed from a private admin page (`/admin`).
 
 ---
 
@@ -28,23 +29,82 @@ spartan helmet placeholder is shown instead.
 
 ---
 
-## 3 · Edit your products
+## 3 · Admin panel — orders & products (~5 minutes, one time)
 
-Open **`src/app/products.ts`**. Each product is a block like this:
+Go to **`/admin`** on the site (for example
+`https://your-site.vercel.app/admin`). It has two tabs:
 
-```ts
-{
-  id: 'keychain',
-  name: 'Custom Keychain',
-  price: 15,
-  description: 'Personalised 3D-printed keychain…',
-  badge: 'Best seller',   // optional
-}
-```
+- **Orders**: every order from the shop, newest first. Move each order
+  through *New → Confirmed → Printing → Shipped → Delivered* (or
+  *Cancelled*). It also shows customer contact (call / WhatsApp), private
+  notes, search, and this month's revenue. It checks for new orders every
+  minute.
+- **Requests**: ideas sent from the **“Have a custom idea?”** form at the
+  bottom of the shop. Each one shows the description, size, quantity,
+  budget, up to 3 reference photos (click to enlarge) and the customer's
+  contact. Move each request through *New → Quoted → Accepted → Done* (or
+  *Declined*), and use the private note to remember the price you quoted.
+  Custom requests are emailed to you too, marked "✨ CUSTOM REQUEST".
+- **Products**: add, edit, hide or delete products, upload photos, set
+  sale prices, colours and specs, mark items **sold out**, and change their
+  order. You can also see how many orders each product has.
 
-To add a product, copy a block and change the fields. To remove one, delete
-its block. To use a real photo, drop it into `public/` (for example
-`public/keychain.jpg`) and add `image: 'keychain.jpg'` to the block.
+**Best sellers are automatic:** the 3 products with the most orders
+(cancelled orders don't count) get the ★ Best seller tag and appear in the
+Best sellers section at the top of the shop. To show more or fewer, change
+`top_n` in `refresh_best_sellers()` in
+[`supabase/setup.sql`](supabase/setup.sql) and run the file again.
+
+**Keeping it private:** `/admin` isn't linked anywhere on the shop, and it
+tells search engines not to list it. Anyone who types the address only sees
+a sign-in form. The database itself refuses every account except the
+admin's, and sign-ups are turned off, so nobody else can create an account.
+Customers can only *add* an order. They can't read anyone's orders, and the
+price is always taken from the product, so it can't be faked.
+
+Until the setup below is done, the shop shows the four starter products and
+`/admin` shows these same steps.
+
+### 3a · Create the Supabase project
+
+1. Sign up at https://supabase.com/dashboard (free) → **New project**.
+   Name it `ares-3d`, pick a region close to Tunisia (e.g. *Central EU*),
+   choose a database password (save it somewhere), **Create**.
+2. Left menu → **SQL Editor** → *New query*. Open
+   [`supabase/setup.sql`](supabase/setup.sql), copy **all** of it, paste,
+   click **Run**. It creates the products table, the photo storage, the
+   security rules and the four starter products.
+
+### 3b · Create the admin login
+
+1. Left menu → **Authentication → Users** → *Add user* → *Create new user*.
+2. Email `aresstudio26@gmail.com`, a strong password, tick
+   **Auto Confirm User** → *Create user*.
+3. **Authentication → Sign In / Providers** → turn **off**
+   *Allow new users to sign up* → *Save*.
+
+> Different admin email? Change it in **both** `is_admin()` in
+> `supabase/setup.sql` (then run the file again) and `adminEmail` in
+> `src/app/supabase.config.ts`.
+
+### 3c · Connect the site
+
+1. **Project Settings → API** (or *Data API*): copy the **Project URL** and
+   the **anon public** key.
+2. Paste them into [`src/app/supabase.config.ts`](src/app/supabase.config.ts):
+
+   ```ts
+   url: 'https://xxxx.supabase.co',
+   anonKey: 'eyJ…',
+   ```
+
+   The anon key is designed to be public; the security rules decide what it
+   can do.
+3. Open `/admin`, sign in, and your products are there.
+
+> Free plan: 500 MB database, 1 GB of photos. Photos are shrunk before upload.
+> Supabase pauses a free project after a week with **no visits at all**;
+> open the dashboard and click *Restore* if that ever happens.
 
 ---
 
@@ -107,31 +167,43 @@ designed HTML email seconds later.
 
 ---
 
-## 5 · Publish it to the web (free)
+## 5 · Publish it on Vercel (free)
 
-Easiest path: **Netlify drop**.
+The project includes a [`vercel.json`](vercel.json), so Vercel knows how to
+build it.
+
+**If the project is connected to GitHub** (recommended): push your
+changes, and Vercel rebuilds and publishes automatically.
+
+**Or from your computer** with the Vercel CLI:
 
 ```powershell
-npm run build
+npx vercel --prod
 ```
 
-This produces a `dist/ARES_3D/browser/` folder. Drag-and-drop that folder
-onto https://app.netlify.com/drop and you'll get a live URL in seconds.
-Other free hosts that work the same way: Vercel, Cloudflare Pages, GitHub
-Pages.
+The admin page is at `https://YOUR-SITE.vercel.app/admin`. Changes to
+products and orders made there show up straight away and need no rebuild.
+Rebuild only when you change the code.
 
 ---
 
 ## What's where
 
-| File                            | What it controls                  |
-| ------------------------------- | --------------------------------- |
-| `src/app/products.ts`           | Product list (name, price, image) |
-| `src/app/email.config.ts`       | EmailJS keys                      |
-| `src/app/app.html`              | Page layout                       |
-| `src/app/app.css`               | Page styling                      |
-| `src/styles.css`                | Brand colours & fonts             |
-| `public/logo.png`               | Your logo (you provide)           |
+| File                            | What it controls                          |
+| ------------------------------- | ----------------------------------------- |
+| `/admin` page                   | Orders, products, photos, stock           |
+| `supabase/setup.sql`            | Database, security rules, auto best sellers|
+| `src/app/supabase.config.ts`    | Supabase keys + admin email               |
+| `src/app/email.config.ts`       | EmailJS keys                              |
+| `src/app/shop/`                 | Shop page layout and styling              |
+| `src/app/admin/`                | Admin page (orders, requests, products)   |
+| `src/app/order.service.ts`      | Saving and loading orders                 |
+| `src/app/custom-request.service.ts` | Saving and loading custom requests    |
+| `src/app/shop/custom-request-form/` | The “Have a custom idea?” form        |
+| `src/app/products.ts`           | Product fields + starter products         |
+| `vercel.json`                   | Vercel build settings                     |
+| `src/styles.css`                | Brand colours, fonts, buttons             |
+| `public/logo.jpg`               | Your logo                                 |
 
 ---
 

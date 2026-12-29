@@ -1,0 +1,133 @@
+<!-- ============================================
+     Admin — Orders
+     ============================================ -->
+
+<div class="dash-head">
+  <div>
+    <h1>Orders</h1>
+    <p class="muted">
+      Every order from the shop.
+      @if (lastUpdated(); as t) { Updated {{ t | date: 'HH:mm' }} — checks for new ones every minute. }
+    </p>
+  </div>
+  <button class="btn btn-ghost" (click)="load()" [disabled]="loading()">↻ Refresh</button>
+</div>
+
+<div class="stats">
+  <button class="stat" [class.active]="filter() === 'new'" (click)="filter.set('new')">
+    <strong>{{ stats().new }}</strong><span>New — to confirm</span>
+  </button>
+  <button class="stat" [class.active]="filter() === 'active'" (click)="filter.set('active')">
+    <strong>{{ stats().inProgress }}</strong><span>In progress</span>
+  </button>
+  <button class="stat" [class.active]="filter() === 'delivered'" (click)="filter.set('delivered')">
+    <strong>{{ stats().delivered }}</strong><span>Delivered</span>
+  </button>
+  <div class="stat static">
+    <strong>{{ stats().monthRevenue | number: '1.0-2' }} <small>{{ currency }}</small></strong>
+    <span>This month · {{ stats().monthOrders }} order{{ stats().monthOrders === 1 ? '' : 's' }}</span>
+  </div>
+</div>
+
+<div class="status-tabs" role="group" aria-label="Filter by status">
+  <button [class.active]="filter() === 'active'" (click)="filter.set('active')">To do <span>{{ counts()['active'] }}</span></button>
+  @for (s of statuses; track s.value) {
+    <button [class.active]="filter() === s.value" (click)="filter.set(s.value)" [attr.data-status]="s.value">
+      {{ s.label }} <span>{{ counts()[s.value] }}</span>
+    </button>
+  }
+  <button [class.active]="filter() === 'all'" (click)="filter.set('all')">All <span>{{ counts()['all'] }}</span></button>
+</div>
+
+<input class="search" type="search" placeholder="Search by order number, name, phone, product…"
+       [ngModel]="search()" (ngModelChange)="search.set($event)" />
+
+@if (loading() && !orders().length) {
+  <p class="muted center">Loading orders…</p>
+} @else if (listError()) {
+  <div class="card center">
+    <p class="form-error">{{ listError() }}</p>
+    <button class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+  </div>
+} @else if (!visibleOrders().length) {
+  <p class="muted center empty">
+    @if (orders().length) { No orders here. } @else { No orders yet — they'll appear here as soon as a customer orders. }
+  </p>
+} @else {
+  <ul class="order-list">
+    @for (o of visibleOrders(); track o.id) {
+      <li class="order" [attr.data-status]="o.status">
+        <div class="order-top">
+          <div>
+            <strong class="ref">#{{ orderRef(o.id) }}</strong>
+            <span class="muted" [title]="o.createdAt | date: 'medium'">{{ timeAgo(o.createdAt) }} · {{ o.createdAt | date: 'd MMM, HH:mm' }}</span>
+          </div>
+          <span class="status-pill" [attr.data-status]="o.status">{{ statusLabel(o.status) }}</span>
+        </div>
+
+        <div class="order-grid">
+          <div>
+            <div class="label">Product</div>
+            <div class="value">
+              {{ o.productName || 'Deleted product' }}
+              @if (o.color) { <span class="muted">— {{ o.color }}</span> }
+              <span class="muted">× {{ o.quantity }}</span>
+            </div>
+            <div class="total">{{ o.total | number: '1.0-2' }} {{ currency }}</div>
+          </div>
+          <div>
+            <div class="label">Customer</div>
+            <div class="value">{{ o.customerName }}</div>
+            <div class="contact">
+              <a [href]="'tel:' + o.customerPhone">📞 {{ o.customerPhone }}</a>
+              <a [href]="'https://wa.me/' + whatsappNumber(o.customerPhone)" target="_blank" rel="noopener">WhatsApp</a>
+            </div>
+          </div>
+          <div>
+            <div class="label">Address</div>
+            <div class="value pre">{{ o.customerAddress }}</div>
+          </div>
+        </div>
+
+        @if (o.notes) {
+          <div class="customer-notes"><span class="label">Customer notes</span> {{ o.notes }}</div>
+        }
+
+        <div class="order-actions">
+          <label class="status-select">
+            <span>Status</span>
+            <select [ngModel]="o.status" (ngModelChange)="setStatus(o, $event)">
+              @for (s of statuses; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+            </select>
+          </label>
+          @if (nextStatus(o); as next) {
+            <button class="btn btn-primary btn-sm" (click)="setStatus(o, next)">Mark {{ statusLabel(next).toLowerCase() }} →</button>
+          }
+          <input class="note-input" type="text" placeholder="Private note (only you see it)…"
+                 [value]="o.adminNote" #note
+                 (blur)="saveNote(o, note.value)" (keydown.enter)="note.blur()" />
+          <button class="icon-btn danger" (click)="confirmDelete.set(o)" aria-label="Delete order" title="Delete (e.g. spam)">🗑</button>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+@if (confirmDelete(); as o) {
+  <div class="drawer-backdrop center-modal" (click)="confirmDelete.set(null)">
+    <div class="card confirm" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h2>Delete order #{{ orderRef(o.id) }}?</h2>
+      <p>This removes {{ o.customerName }}'s order for good. To keep a record, set it to <strong>Cancelled</strong> instead.</p>
+      <div class="drawer-foot">
+        <button class="btn btn-ghost" (click)="confirmDelete.set(null)">Cancel</button>
+        <button class="btn btn-danger" (click)="doDelete()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}

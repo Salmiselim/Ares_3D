@@ -1,51 +1,94 @@
 /* ============================================
-   ARES 3D Studio — Product catalog
+   ARES 3D Studio — Product model
    --------------------------------------------
-   Edit this list to manage what shows up on the website.
-   - To ADD a product: copy a block and change the fields.
-   - To REMOVE a product: delete its block.
-   - To CHANGE a price/name/image: edit the field in-place.
-
-   Image: drop the picture into the `public/` folder and reference it
-          by filename (e.g. 'keychain.jpg'). If you leave the image
-          field empty, a placeholder icon is shown automatically.
+   Products are managed from the admin page (/admin) and stored in
+   Supabase. The STARTER_PRODUCTS below are only shown while Supabase
+   is not set up yet (see supabase.config.ts).
    ============================================ */
 
 export interface Product {
   id: string;
   name: string;
-  price: number;       // numeric only — currency symbol added by the site
-  description: string;
-  image?: string;      // filename in /public, or full URL. Optional.
-  badge?: string;      // optional ribbon like "New", "Best seller"
+  price: number;              // numeric only — currency added by the site
+  oldPrice: number | null;    // shown crossed out when higher than price
+  description: string;        // short text on the card
+  details: string;            // longer text in the order window
+  category: string;
+  badge: string;              // optional ribbon like "New"
+  images: string[];           // photo URLs; the first one is the cover
+  colors: string[];           // colours the customer can choose from
+  material: string;
+  dimensions: string;
+  leadTime: string;           // e.g. "3–5 days"
+  isBestSeller: boolean;
+  isVisible: boolean;
+  inStock: boolean;
+  sortOrder: number;
 }
 
 export const CURRENCY = 'DT';   // Tunisian Dinar
-export const PRODUCTS: Product[] = [
-  {
+
+export const emptyProduct = (): Product => ({
+  id: '',
+  name: '',
+  price: 0,
+  oldPrice: null,
+  description: '',
+  details: '',
+  category: '',
+  badge: '',
+  images: [],
+  colors: [],
+  material: '',
+  dimensions: '',
+  leadTime: '',
+  isBestSeller: false,
+  isVisible: true,
+  inStock: true,
+  sortOrder: 0,
+});
+
+const starter = (p: Partial<Product> & Pick<Product, 'id' | 'name' | 'price' | 'description'>): Product => ({
+  ...emptyProduct(),
+  ...p,
+});
+
+export const STARTER_PRODUCTS: Product[] = [
+  starter({
     id: 'keychain',
     name: 'Custom Keychain',
     price: 15,
     description: 'Personalised 3D-printed keychain. Pick your name, logo or favourite character.',
-    badge: 'Best seller',
-  },
-  {
+    isBestSeller: true,
+    leadTime: '3–5 days',
+    sortOrder: 10,
+  }),
+  starter({
     id: 'phone-stand',
     name: 'Phone Stand',
     price: 35,
     description: 'Sleek desktop stand with adjustable angle. Fits all phone sizes.',
-  },
-  {
+    leadTime: '3–5 days',
+    sortOrder: 20,
+  }),
+  starter({
     id: 'miniature',
     name: 'Tabletop Miniature',
     price: 45,
     description: 'High-detail miniature for D&D, Warhammer or display. Unpainted or painted.',
     badge: 'Made to order',
-  },
-  {
+    leadTime: '5–7 days',
+    sortOrder: 30,
+  }),
+  starter({
     id: 'custom-figurine',
     name: 'Custom Figurine',
     price: 120,
     description: 'Send us a reference — we model and print a one-of-a-kind figurine of you, your pet or your character.',
-  },
+    leadTime: '7–10 days',
+    sortOrder: 40,
+  }),
 ];
+
+/** True when the product has a real discount to show. */
+export const isOnSale = (p: Product): boolean => p.oldPrice != null && p.oldPrice > p.price;

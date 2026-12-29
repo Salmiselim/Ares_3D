@@ -1,0 +1,37 @@
+/* ============================================
+   Admin — Custom requests (builds on the Orders styles)
+   ============================================ */
+
+:host {
+  --st-quoted: #2e6fb5;   --st-quoted-bg: #e4eefa;
+  --st-accepted: #7a4fc0; --st-accepted-bg: #efe8fa;
+  --st-done: #2e8b4e;     --st-done-bg: #e3f4e8;
+  --st-declined: #8a8a8a; --st-declined-bg: #eeeeee;
+}
+
+.order[data-status='quoted'] { --st-color: var(--st-quoted); }
+.order[data-status='accepted'] { --st-color: var(--st-accepted); }
+.order[data-status='done'] { --st-color: var(--st-done); }
+.order[data-status='declined'] { --st-color: var(--st-declined); opacity: 0.7; }
+
+.status-pill[data-status='quoted'] { background: var(--st-quoted-bg); color: var(--st-quoted); }
+.status-pill[data-status='accepted'] { background: var(--st-accepted-bg); color: var(--st-accepted); }
+.status-pill[data-status='done'] { background: var(--st-done-bg); color: var(--st-done); }
+.status-pill[data-status='declined'] { background: var(--st-declined-bg); color: var(--st-declined); }
+
+.idea {
+  font-size: 0.98rem; line-height: 1.55; white-space: pre-line;
+  padding: 10px 14px; border-radius: var(--radius-sm); background: var(--ares-cream); margin-bottom: 12px;
+}
+
+.ref-photos { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.ref-photos button {
+  width: 96px; height: 96px; padding: 0; border-radius: var(--radius-sm); overflow: hidden;
+  border: 1px solid var(--ares-line); cursor: zoom-in;
+}
+.ref-photos img { width: 100%; height: 100%; object-fit: cover; }
+
+.photo-full {
+  max-width: min(92vw, 1000px); max-height: 88vh; border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg); cursor: zoom-out;
+}

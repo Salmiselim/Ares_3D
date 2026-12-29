@@ -56,3 +56,40 @@ img { display: block; max-width: 100%; }
 
 /* Brand accent text helper */
 .accent { color: var(--ares-orange); }
+
+/* ---------- Buttons (shared by shop and admin) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease), color 0.18s var(--ease);
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--ares-teal);
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--ares-teal-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ares-teal-dark);
+  border: 1.5px solid var(--ares-teal);
+}
+.btn-ghost:hover { background: var(--ares-teal-soft); }
+
+.btn-sm { padding: 9px 18px; font-size: 0.88rem; }
+.btn-block { width: 100%; padding: 14px 22px; font-size: 1rem; }

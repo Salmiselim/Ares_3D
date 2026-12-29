@@ -1,0 +1,66 @@
+<!-- ============================================
+     ARES 3D Studio — Admin
+     ============================================ -->
+
+<header class="admin-header">
+  <a routerLink="/" class="admin-brand">
+    <span class="brand-name">ARES</span>
+    <span class="admin-tag">Admin</span>
+  </a>
+  @if (isAdmin()) {
+    <nav class="admin-tabs" aria-label="Admin sections">
+      <button [class.active]="tab() === 'orders'" (click)="tab.set('orders')">Orders</button>
+      <button [class.active]="tab() === 'requests'" (click)="tab.set('requests')">Requests</button>
+      <button [class.active]="tab() === 'products'" (click)="tab.set('products')">Products</button>
+    </nav>
+  }
+  <div class="admin-header-actions">
+    <a routerLink="/" class="btn btn-ghost btn-sm" target="_blank">View shop ↗</a>
+    @if (session()) {
+      <button class="btn btn-ghost btn-sm" (click)="signOut()">Sign out</button>
+    }
+  </div>
+</header>
+
+<main class="admin-main">
+  @if (!authReady()) {
+    <p class="muted center">Loading…</p>
+  } @else if (!configured) {
+    <section class="card narrow">
+      <h1>Finish the admin setup</h1>
+      <p>The admin page needs a free Supabase project to store products, photos and orders.</p>
+      <p class="muted">Follow README.md → “Admin panel”.</p>
+    </section>
+  } @else if (!session()) {
+    <section class="card narrow">
+      <h1>Admin sign in</h1>
+      <p class="muted">Only the ARES 3D Studio account can use this page.</p>
+      <form class="form" (ngSubmit)="signIn()">
+        <label>
+          <span>Email</span>
+          <input type="email" name="email" [(ngModel)]="loginEmail" autocomplete="username" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" name="password" [(ngModel)]="loginPassword" autocomplete="current-password" required />
+        </label>
+        @if (loginError()) { <p class="form-error">{{ loginError() }}</p> }
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="signingIn()">
+          {{ signingIn() ? 'Signing in…' : 'Sign in' }}
+        </button>
+      </form>
+    </section>
+  } @else if (!isAdmin()) {
+    <section class="card narrow">
+      <h1>Not allowed</h1>
+      <p>You're signed in as <strong>{{ session()?.user?.email }}</strong>, which can't manage this shop.</p>
+      <button class="btn btn-primary" (click)="signOut()">Sign out</button>
+    </section>
+  } @else if (tab() === 'orders') {
+    <app-admin-orders />
+  } @else if (tab() === 'requests') {
+    <app-admin-requests />
+  } @else {
+    <app-admin-products />
+  }
+</main>

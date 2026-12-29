@@ -1,0 +1,243 @@
+<!-- ============================================
+     Admin — Products
+     ============================================ -->
+
+<div class="dash-head">
+  <div>
+    <h1>Products</h1>
+    <p class="muted">Changes show on the shop straight away. Best sellers are picked automatically: the 3 products with the most orders.</p>
+  </div>
+  <button class="btn btn-primary" (click)="newProduct()">+ Add product</button>
+</div>
+
+<div class="stats">
+  <button class="stat" [class.active]="filter() === 'all'" (click)="filter.set('all')">
+    <strong>{{ stats().total }}</strong><span>All products</span>
+  </button>
+  <button class="stat" [class.active]="filter() === 'best'" (click)="filter.set('best')">
+    <strong>{{ stats().best }}</strong><span>Best sellers</span>
+  </button>
+  <button class="stat" [class.active]="filter() === 'hidden'" (click)="filter.set('hidden')">
+    <strong>{{ stats().total - stats().visible }}</strong><span>Hidden</span>
+  </button>
+  <button class="stat" [class.active]="filter() === 'soldout'" (click)="filter.set('soldout')">
+    <strong>{{ stats().soldOut }}</strong><span>Sold out</span>
+  </button>
+</div>
+
+<input class="search" type="search" placeholder="Search products…"
+       [ngModel]="search()" (ngModelChange)="search.set($event)" />
+
+@if (loading()) {
+  <p class="muted center">Loading products…</p>
+} @else if (listError()) {
+  <div class="card center">
+    <p class="form-error">{{ listError() }}</p>
+    <button class="btn btn-primary btn-sm" (click)="loadProducts()">Try again</button>
+  </div>
+} @else if (!visibleList().length) {
+  <p class="muted center">
+    @if (products().length) { No products match. } @else { No products yet — add your first one. }
+  </p>
+} @else {
+  <ul class="product-list">
+    @for (p of visibleList(); track p.id; let first = $first; let last = $last) {
+      <li class="row" [class.is-hidden]="!p.isVisible">
+        <div class="thumb">
+          @if (p.images.length) { <img [src]="p.images[0]" alt="" /> } @else { <span>No photo</span> }
+        </div>
+
+        <div class="row-info">
+          <div class="row-title">
+            <strong>{{ p.name }}</strong>
+            @if (p.isBestSeller) { <span class="pill pill-orange" title="Picked automatically from the number of orders">★ Best seller</span> }
+            @if (!p.isVisible) { <span class="pill">Hidden</span> }
+            @if (!p.inStock) { <span class="pill pill-red">Sold out</span> }
+          </div>
+          <div class="row-meta">
+            <span class="price">{{ p.price }} {{ currency }}</span>
+            @if (isOnSale(p)) { <s>{{ p.oldPrice }} {{ currency }}</s> }
+            @if (p.category) { <span>· {{ p.category }}</span> }
+            <span>· {{ p.images.length }} photo{{ p.images.length === 1 ? '' : 's' }}</span>
+              <span>· {{ orderCounts()[p.id] || 0 }} order{{ (orderCounts()[p.id] || 0) === 1 ? '' : 's' }}</span>
+          </div>
+        </div>
+
+        <div class="row-toggles">
+                  <label class="switch" title="Show this product on the shop">
+            <input type="checkbox" [checked]="p.isVisible" (change)="toggle(p, 'isVisible')" />
+            <span>Visible</span>
+          </label>
+          <label class="switch" title="Customers can order it">
+            <input type="checkbox" [checked]="p.inStock" (change)="toggle(p, 'inStock')" />
+            <span>In stock</span>
+          </label>
+        </div>
+
+        <div class="row-actions">
+          @if (filter() === 'all' && !search()) {
+            <button class="icon-btn" (click)="move(p, -1)" [disabled]="first" aria-label="Move up" title="Move up">↑</button>
+            <button class="icon-btn" (click)="move(p, 1)" [disabled]="last" aria-label="Move down" title="Move down">↓</button>
+          }
+          <button class="btn btn-ghost btn-sm" (click)="edit(p)">Edit</button>
+          <button class="icon-btn danger" (click)="confirmDelete.set(p)" aria-label="Delete" title="Delete">🗑</button>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+<!-- ---------- Product editor ---------- -->
+@if (draft(); as d) {
+  <div class="drawer-backdrop" (click)="closeEditor()">
+    <aside class="drawer" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="drawer-head">
+        <h2>{{ d.id ? 'Edit product' : 'New product' }}</h2>
+        <button class="icon-btn" (click)="closeEditor()" aria-label="Close">×</button>
+      </div>
+
+      <form class="form drawer-body" (ngSubmit)="save()">
+        <fieldset>
+          <legend>Photos</legend>
+          <div class="photo-grid" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
+            @for (img of d.images; track img; let i = $index) {
+              <div class="photo">
+                <img [src]="img" alt="" />
+                @if (i === 0) { <span class="cover-tag">Cover</span> }
+                <div class="photo-actions">
+                  @if (i > 0) {
+                    <button type="button" (click)="moveImage(i, -i)" title="Make cover">★</button>
+                    <button type="button" (click)="moveImage(i, -1)" title="Move left">←</button>
+                  }
+                  @if (i < d.images.length - 1) {
+                    <button type="button" (click)="moveImage(i, 1)" title="Move right">→</button>
+                  }
+                  <button type="button" (click)="removeImage(img)" title="Remove">✕</button>
+                </div>
+              </div>
+            }
+            @for (n of uploadSlots(); track $index) {
+              <div class="photo uploading"><span>Uploading…</span></div>
+            }
+            <label class="photo add-photo">
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="onFilesPicked($event)" />
+              <span>+ Add photos</span>
+              <small>or drop them here</small>
+            </label>
+          </div>
+          <p class="hint">The first photo is the cover on the shop. JPG, PNG or WebP; large photos are shrunk automatically.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Basics</legend>
+          <label>
+            <span>Name *</span>
+            <input type="text" name="name" [(ngModel)]="d.name" required maxlength="80" />
+          </label>
+          <div class="two">
+            <label>
+              <span>Price ({{ currency }}) *</span>
+              <input type="number" name="price" [(ngModel)]="d.price" min="0" step="0.5" required />
+            </label>
+            <label>
+              <span>Price before discount</span>
+              <input type="number" name="oldPrice" [(ngModel)]="d.oldPrice" min="0" step="0.5" placeholder="Leave empty if no sale" />
+            </label>
+          </div>
+          <div class="two">
+            <label>
+              <span>Category</span>
+              <input type="text" name="category" [(ngModel)]="d.category" list="category-list" placeholder="e.g. Keychains" />
+              <datalist id="category-list">
+                @for (c of categories(); track c) { <option [value]="c"></option> }
+              </datalist>
+            </label>
+            <label>
+              <span>Ribbon</span>
+              <input type="text" name="badge" [(ngModel)]="d.badge" maxlength="24" placeholder="e.g. New, Limited" />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Description</legend>
+          <label>
+            <span>Short description (on the card)</span>
+            <textarea name="description" [(ngModel)]="d.description" rows="2" maxlength="220"></textarea>
+          </label>
+          <label>
+            <span>Full details (in the order window)</span>
+            <textarea name="details" [(ngModel)]="d.details" rows="4" placeholder="Sizes, finish, what's included, care…"></textarea>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Specs & options</legend>
+          <div class="two">
+            <label>
+              <span>Material</span>
+              <input type="text" name="material" [(ngModel)]="d.material" placeholder="e.g. PLA, resin" />
+            </label>
+            <label>
+              <span>Size</span>
+              <input type="text" name="dimensions" [(ngModel)]="d.dimensions" placeholder="e.g. 6 × 3 cm" />
+            </label>
+          </div>
+          <div class="two">
+            <label>
+              <span>Ready in</span>
+              <input type="text" name="leadTime" [(ngModel)]="d.leadTime" placeholder="e.g. 3–5 days" />
+            </label>
+            <label>
+              <span>Colours customers can pick</span>
+              <input type="text" name="colors" [(ngModel)]="d.colorsText" placeholder="Black, White, Teal" />
+            </label>
+          </div>
+          <p class="hint">Separate colours with commas. Leave empty if there's no choice.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>On the shop</legend>
+          <p class="hint">★ Best seller is set automatically from the number of orders.</p>
+          <label class="check">
+            <input type="checkbox" name="isVisible" [(ngModel)]="d.isVisible" />
+            <span><strong>Visible</strong> — untick to hide it without deleting</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" name="inStock" [(ngModel)]="d.inStock" />
+            <span><strong>In stock</strong> — untick to show it as sold out</span>
+          </label>
+        </fieldset>
+
+        @if (formError()) { <p class="form-error">{{ formError() }}</p> }
+
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-ghost" (click)="closeEditor()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || uploading() > 0">
+            {{ saving() ? 'Saving…' : d.id ? 'Save changes' : 'Add product' }}
+          </button>
+        </div>
+      </form>
+    </aside>
+  </div>
+}
+
+<!-- ---------- Delete confirmation ---------- -->
+@if (confirmDelete(); as p) {
+  <div class="drawer-backdrop center-modal" (click)="confirmDelete.set(null)">
+    <div class="card confirm" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h2>Delete {{ p.name }}?</h2>
+      <p>This removes the product and its {{ p.images.length }} photo{{ p.images.length === 1 ? '' : 's' }} for good. To take it off the shop for now, untick <strong>Visible</strong> instead.</p>
+      <div class="drawer-foot">
+        <button class="btn btn-ghost" (click)="confirmDelete.set(null)">Cancel</button>
+        <button class="btn btn-danger" (click)="doDelete()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}

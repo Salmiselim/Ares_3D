@@ -1,0 +1,129 @@
+<!-- ============================================
+     Admin — Custom requests
+     ============================================ -->
+
+<div class="dash-head">
+  <div>
+    <h1>Custom requests</h1>
+    <p class="muted">
+      Ideas sent from the “Have a custom idea?” form.
+      @if (lastUpdated(); as t) { Updated {{ t | date: 'HH:mm' }}. }
+    </p>
+  </div>
+  <button class="btn btn-ghost" (click)="load()" [disabled]="loading()">↻ Refresh</button>
+</div>
+
+<div class="status-tabs" role="group" aria-label="Filter by status">
+  <button [class.active]="filter() === 'open'" (click)="filter.set('open')">To do <span>{{ counts()['open'] }}</span></button>
+  @for (s of statuses; track s.value) {
+    <button [class.active]="filter() === s.value" (click)="filter.set(s.value)">
+      {{ s.label }} <span>{{ counts()[s.value] }}</span>
+    </button>
+  }
+  <button [class.active]="filter() === 'all'" (click)="filter.set('all')">All <span>{{ counts()['all'] }}</span></button>
+</div>
+
+<input class="search" type="search" placeholder="Search by request number, name, phone, idea…"
+       [ngModel]="search()" (ngModelChange)="search.set($event)" />
+
+@if (loading() && !requests().length) {
+  <p class="muted center">Loading requests…</p>
+} @else if (listError()) {
+  <div class="card center">
+    <p class="form-error">{{ listError() }}</p>
+    <button class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+  </div>
+} @else if (!visibleRequests().length) {
+  <p class="muted center empty">
+    @if (requests().length) { No requests here. } @else { No custom requests yet — they'll appear here when someone sends an idea. }
+  </p>
+} @else {
+  <ul class="order-list">
+    @for (r of visibleRequests(); track r.id) {
+      <li class="order" [attr.data-status]="r.status">
+        <div class="order-top">
+          <div>
+            <strong class="ref">#{{ ref(r.id) }}</strong>
+            <span class="muted" [title]="r.createdAt | date: 'medium'">{{ timeAgo(r.createdAt) }} · {{ r.createdAt | date: 'd MMM, HH:mm' }}</span>
+          </div>
+          <span class="status-pill" [attr.data-status]="r.status">{{ statusLabel(r.status) }}</span>
+        </div>
+
+        <div class="idea">{{ r.description }}</div>
+
+        @if (r.images.length) {
+          <div class="ref-photos">
+            @for (img of r.images; track img) {
+              <button type="button" (click)="photoOpen.set(img)" aria-label="Open reference photo">
+                <img [src]="img" alt="Reference photo" />
+              </button>
+            }
+          </div>
+        }
+
+        <div class="order-grid">
+          <div>
+            <div class="label">Details</div>
+            <div class="value">
+              Quantity: {{ r.quantity }}
+              @if (r.size) { <br />Size: {{ r.size }} }
+            </div>
+          </div>
+          <div>
+            <div class="label">Budget</div>
+            <div class="value">{{ r.budget || '—' }}</div>
+          </div>
+          <div>
+            <div class="label">Customer</div>
+            <div class="value">{{ r.customerName }}</div>
+            <div class="contact">
+              <a [href]="'tel:' + r.customerPhone">📞 {{ r.customerPhone }}</a>
+              <a [href]="'https://wa.me/' + whatsappNumber(r.customerPhone)" target="_blank" rel="noopener">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="order-actions">
+          <label class="status-select">
+            <span>Status</span>
+            <select [ngModel]="r.status" (ngModelChange)="setStatus(r, $event)">
+              @for (s of statuses; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+            </select>
+          </label>
+          @if (nextStatus(r); as next) {
+            <button class="btn btn-primary btn-sm" (click)="setStatus(r, next)">Mark {{ statusLabel(next).toLowerCase() }} →</button>
+          }
+          <input class="note-input" type="text" placeholder="Private note, e.g. quoted 90 DT…"
+                 [value]="r.adminNote" #note
+                 (blur)="saveNote(r, note.value)" (keydown.enter)="note.blur()" />
+          <button class="icon-btn danger" (click)="confirmDelete.set(r)" aria-label="Delete request" title="Delete (e.g. spam)">🗑</button>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+@if (photoOpen(); as img) {
+  <div class="drawer-backdrop center-modal" (click)="photoOpen.set(null)">
+    <img class="photo-full" [src]="img" alt="Reference photo" />
+  </div>
+}
+
+@if (confirmDelete(); as r) {
+  <div class="drawer-backdrop center-modal" (click)="confirmDelete.set(null)">
+    <div class="card confirm" role="alertdialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <h2>Delete request #{{ ref(r.id) }}?</h2>
+      <p>This removes {{ r.customerName }}'s request and its photos for good. To keep a record, set it to <strong>Declined</strong> instead.</p>
+      <div class="drawer-foot">
+        <button class="btn btn-ghost" (click)="confirmDelete.set(null)">Cancel</button>
+        <button class="btn btn-danger" (click)="doDelete()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}
