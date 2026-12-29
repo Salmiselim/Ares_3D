@@ -63,6 +63,13 @@ the top. The choice is remembered, and French browsers open in French. All
 shop text is in [`src/app/i18n.ts`](src/app/i18n.ts). Product names and
 descriptions are shown as you type them in the admin.
 
+**Adjusting photos:** in the product editor, tap a photo (or its ⤢ button)
+to zoom and drag it so the shop card shows the right part. Tick
+**Show the whole photo** to avoid any cropping. Press **Apply**, then
+**Save**. The framing is stored at the end of the photo link
+(`…/photo.jpg#x=50&y=20&z=1.4`), so the database needs no change
+(`src/app/image-frame.ts`).
+
 **Dark mode:** the shop and admin follow the phone or computer's own
 light/dark setting. The sun/moon button next to **EN | FR** switches it, with a
 short fade, and remembers the choice. Choosing the same mode as the device

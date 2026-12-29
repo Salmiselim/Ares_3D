@@ -44,7 +44,7 @@
     @for (p of visibleList(); track p.id; let first = $first; let last = $last) {
       <li class="row" [class.is-hidden]="!p.isVisible">
         <div class="thumb">
-          @if (p.images.length) { <img [src]="p.images[0]" alt="" /> } @else { <span>No photo</span> }
+          @if (p.images.length) { <img [framed]="p.images[0]" alt="" /> } @else { <span>No photo</span> }
         </div>
 
         <div class="row-info">
@@ -104,9 +104,12 @@
           <div class="photo-grid" (dragover)="$event.preventDefault()" (drop)="onDrop($event)">
             @for (img of d.images; track img; let i = $index) {
               <div class="photo">
-                <img [src]="img" alt="" />
+                <button type="button" class="photo-open" (click)="openFraming(i)" title="Adjust zoom and position">
+                  <img [framed]="img" alt="" />
+                </button>
                 @if (i === 0) { <span class="cover-tag">Cover</span> }
                 <div class="photo-actions">
+                  <button type="button" (click)="openFraming(i)" title="Adjust zoom and position">⤢</button>
                   @if (i > 0) {
                     <button type="button" (click)="moveImage(i, -i)" title="Make cover">★</button>
                     <button type="button" (click)="moveImage(i, -1)" title="Move left">←</button>
@@ -127,7 +130,7 @@
               <small>or drop them here</small>
             </label>
           </div>
-          <p class="hint">The first photo is the cover on the shop. JPG, PNG or WebP; large photos are shrunk automatically.</p>
+          <p class="hint">The first photo is the cover on the shop. Tap a photo (or ⤢) to zoom and move it. JPG, PNG or WebP; large photos are shrunk automatically.</p>
         </fieldset>
 
         <fieldset>
@@ -229,6 +232,49 @@
         </div>
       </form>
     </aside>
+  </div>
+}
+
+<!-- ---------- Photo framing ---------- -->
+@if (framing(); as f) {
+  <div class="drawer-backdrop center-modal framing-backdrop" (click)="framing.set(null)">
+    <div class="card framing" role="dialog" aria-modal="true" aria-labelledby="framing-title" (click)="$event.stopPropagation()">
+      <h2 id="framing-title">Adjust photo</h2>
+      <p class="hint">Drag the photo to move it. Zoom with the slider or your mouse wheel. This is how it looks on the shop card.</p>
+
+      <div class="frame-box"
+           (pointerdown)="onFramePointerDown($event)" (pointermove)="onFramePointerMove($event)"
+           (pointerup)="onFramePointerUp()" (pointercancel)="onFramePointerUp()" (wheel)="onFrameWheel($event)">
+        <img [framed]="framingPreview()" alt="" draggable="false" />
+        <span class="frame-grid" aria-hidden="true"></span>
+      </div>
+
+      <div class="frame-previews" aria-hidden="true">
+        <div class="frame-square"><img [framed]="framingPreview()" alt="" /></div>
+        <span class="hint">Small square (thumbnails)</span>
+      </div>
+
+      <label class="frame-zoom">
+        <span>Zoom</span>
+        <input type="range" min="1" [max]="maxZoom" step="0.01" [value]="f.frame.zoom"
+               (input)="setFrame({ zoom: +$any($event.target).value })" />
+        <output>{{ f.frame.zoom.toFixed(1) }}×</output>
+      </label>
+
+      <label class="check frame-fit">
+        <input type="checkbox" [checked]="f.frame.fit === 'contain'"
+               (change)="setFrame({ fit: $any($event.target).checked ? 'contain' : 'cover' })" />
+        <span>Show the whole photo (no cropping)</span>
+      </label>
+
+      <div class="drawer-foot">
+        <button type="button" class="btn btn-ghost" (click)="resetFrame()">Reset</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" (click)="framing.set(null)">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="applyFraming()">Apply</button>
+      </div>
+      <p class="hint">Remember to press <strong>Save</strong> on the product afterwards.</p>
+    </div>
   </div>
 }
 

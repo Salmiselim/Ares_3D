@@ -61,6 +61,15 @@ describe('Shop', () => {
     expect(el.querySelector('#best-sellers .product-name')?.textContent).toContain('Custom Keychain');
   });
 
+  it('shows a photo with the zoom and position chosen in the admin', async () => {
+    fake.rows[0].images = ['https://example.com/a.jpg#x=20&y=30&z=2'];
+    const el = await render();
+    const img = el.querySelector('#products .product-card img') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe('https://example.com/a.jpg');
+    expect(img.style.objectPosition).toBe('20% 30%');
+    expect(img.style.getPropertyValue('--zoom')).toBe('2');
+  });
+
   it('should show sold-out products without an order button', async () => {
     fake.rows[1].inStock = false;
     const el = await render();

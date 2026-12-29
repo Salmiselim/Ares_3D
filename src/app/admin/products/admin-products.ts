@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { CATEGORIES, CURRENCY, Product, UNIVERSES, emptyProduct, isOnSale } from '../../products';
 import { ProductService } from '../../product.service';
 import { OrderService } from '../../order.service';
+import { DEFAULT_FRAME, FramedImage, ImageFrame, MAX_ZOOM, imageFrame, imageSrc, withFrame } from '../../image-frame';
 
 type ListFilter = 'all' | 'best' | 'hidden' | 'soldout';
 
@@ -16,7 +17,7 @@ interface Draft extends Product {
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, FramedImage],
   templateUrl: './admin-products.html',
   styleUrls: ['../admin-shared.css'],
 })
@@ -209,13 +210,98 @@ export class AdminProducts implements OnInit {
   }
 
   removeImage(url: string): void {
+    const src = imageSrc(url);
     this.draft.update((d) => (d ? { ...d, images: d.images.filter((u) => u !== url) } : d));
-    if (this.uploadedImages.includes(url)) {
-      this.uploadedImages = this.uploadedImages.filter((u) => u !== url);
-      this.service.deleteImages([url]);
+    if (this.uploadedImages.includes(src)) {
+      this.uploadedImages = this.uploadedImages.filter((u) => u !== src);
+      this.service.deleteImages([src]);
     } else {
-      this.removedImages.push(url);
+      this.removedImages.push(src);
     }
+  }
+
+  // ---------- Photo framing (zoom + position) ----------
+
+  readonly maxZoom = MAX_ZOOM;
+  /** The photo being framed: its place in the draft and the framing being tried. */
+  readonly framing = signal<{ index: number; url: string; frame: ImageFrame } | null>(null);
+  readonly framingPreview = computed(() => {
+    const f = this.framing();
+    return f ? withFrame(f.url, f.frame) : '';
+  });
+  private dragStart: { x: number; y: number; frame: ImageFrame } | null = null;
+
+  openFraming(index: number): void {
+    const url = this.draft()?.images[index];
+    if (url) this.framing.set({ index, url, frame: imageFrame(url) });
+  }
+
+  setFrame(change: Partial<ImageFrame>): void {
+    this.framing.update((f) => (f ? { ...f, frame: { ...f.frame, ...change } } : f));
+  }
+
+  resetFrame(): void {
+    this.setFrame({ ...DEFAULT_FRAME });
+  }
+
+  applyFraming(): void {
+    const f = this.framing();
+    if (!f) return;
+    const url = withFrame(f.url, f.frame);
+    this.draft.update((d) => {
+      if (!d) return d;
+      const images = [...d.images];
+      images[f.index] = url;
+      return { ...d, images };
+    });
+    this.framing.set(null);
+  }
+
+  onFramePointerDown(event: PointerEvent): void {
+    const f = this.framing();
+    if (!f) return;
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.dragStart = { x: event.clientX, y: event.clientY, frame: { ...f.frame } };
+    event.preventDefault();
+  }
+
+  /** Dragging moves the photo under the finger/mouse. */
+  onFramePointerMove(event: PointerEvent): void {
+    const start = this.dragStart;
+    if (!start) return;
+    const box = event.currentTarget as HTMLElement;
+    const img = box.querySelector('img');
+    if (!img?.naturalWidth) return;
+    const { width: w, height: h } = box.getBoundingClientRect();
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const z = start.frame.zoom;
+    // Size the photo is drawn at before zooming (cover fills, contain fits).
+    const scale = start.frame.fit === 'cover' ? Math.max(w / ratio, h) : Math.min(w / ratio, h);
+    const overflowX = scale * ratio - w;
+    const overflowY = scale - h;
+    // How many pixels the photo moves on screen per 1 % of focus point.
+    const perX = (z * overflowX + (z - 1) * w) / 100;
+    const perY = (z * overflowY + (z - 1) * h) / 100;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    const clamp = (n: number) => Math.min(100, Math.max(0, n));
+    this.setFrame({
+      x: Math.abs(perX) > 0.01 ? clamp(start.frame.x - dx / perX) : start.frame.x,
+      y: Math.abs(perY) > 0.01 ? clamp(start.frame.y - dy / perY) : start.frame.y,
+    });
+  }
+
+  onFramePointerUp(): void {
+    this.dragStart = null;
+  }
+
+  /** Mouse wheel / trackpad zooms in and out. */
+  onFrameWheel(event: WheelEvent): void {
+    const f = this.framing();
+    if (!f) return;
+    event.preventDefault();
+    const zoom = Math.min(MAX_ZOOM, Math.max(1, f.frame.zoom * (event.deltaY < 0 ? 1.08 : 1 / 1.08)));
+    this.setFrame({ zoom });
   }
 
   /** Shifts a photo left/right; moving it to position 0 makes it the cover. */

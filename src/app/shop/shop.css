@@ -219,7 +219,7 @@
   object-fit: cover;
   transition: transform 0.4s var(--ease);
 }
-.product-card:hover .product-media img { transform: scale(1.05); }
+.product-card:hover .product-media img { transform: scale(calc(var(--zoom, 1) * 1.05)); }
 .product-placeholder { width: 50%; height: auto; opacity: 0.85; }
 
 .product-body {
@@ -546,9 +546,10 @@
 .modal { max-width: 520px; }
 .gallery { margin: -8px -8px 20px; }
 .gallery-main {
-  width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  width: 100%; aspect-ratio: 4 / 3; overflow: hidden;
   border-radius: var(--radius-md); background: var(--ares-teal-soft);
 }
+.gallery-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gallery-thumbs { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
 .gallery-thumbs button {
   flex: 0 0 56px; height: 56px; padding: 0; border-radius: var(--radius-sm);

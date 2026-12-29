@@ -174,6 +174,35 @@ legend {
   background: var(--ares-teal-soft);
 }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
+
+/* ---------- Photo framing window ---------- */
+.framing-backdrop { z-index: 60; }
+.framing { width: min(560px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.framing h2 { margin: 0; }
+.frame-box {
+  position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-md); overflow: hidden;
+  background: linear-gradient(135deg, var(--ares-teal-soft), var(--ares-media-end));
+  cursor: grab; touch-action: none; user-select: none;
+}
+.frame-box:active { cursor: grabbing; }
+.frame-box img, .frame-square img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.frame-grid {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+  background:
+    linear-gradient(to right, transparent calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% - 0.5px), rgba(255,255,255,0.5) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px), transparent calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% - 0.5px), rgba(255,255,255,0.5) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+}
+.frame-box:active .frame-grid { opacity: 1; }
+.frame-previews { display: flex; align-items: center; gap: 10px; }
+.frame-square { width: 64px; height: 64px; border-radius: var(--radius-sm); overflow: hidden; background: var(--ares-teal-soft); flex: none; }
+.frame-zoom { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 0.9rem; }
+.frame-zoom input { flex: 1; accent-color: var(--ares-teal); }
+.frame-zoom output { min-width: 3ch; font-variant-numeric: tabular-nums; color: var(--ares-ink-soft); }
+.frame-fit { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; }
+.frame-fit input { accent-color: var(--ares-teal); width: 16px; height: 16px; margin: 0; }
+.framing .drawer-foot { position: static; padding: 0; align-items: center; }
+.framing .spacer { flex: 1; }
 .cover-tag {
   position: absolute; top: 6px; left: 6px; background: var(--ares-orange); color: var(--ares-on-accent);
   font-size: 0.62rem; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 999px;

@@ -4,6 +4,7 @@ import { CATEGORIES, Category, Product, STARTER_PRODUCTS, UNIVERSES, Universe } 
 import { SUPABASE_CONFIG } from './supabase.config';
 import { SupabaseService } from './supabase.service';
 import { shrinkImage, imageExtension } from './image';
+import { imageSrc } from './image-frame';
 
 /** Row shape of the `products` table (see supabase/setup.sql). */
 interface ProductRow {
@@ -153,6 +154,7 @@ export class ProductService {
   async deleteImages(urls: string[]): Promise<void> {
     const marker = `/storage/v1/object/public/${SUPABASE_CONFIG.imageBucket}/`;
     const paths = urls
+      .map(imageSrc) // drop the framing (#x=…) part
       .filter((u) => u.includes(marker))
       .map((u) => decodeURIComponent(u.split(marker)[1]));
     if (!paths.length) return;

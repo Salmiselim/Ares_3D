@@ -1,3 +1,6 @@
+/* Framed product photos (see src/app/image-frame.ts): zoom around the focus point. */
+.framed-img { transform: scale(var(--zoom, 1)); }
+
 /* ============================================
    ARES 3D Studio — Brand styles
    Colors taken from the logo: teal helmet, orange crest, cream background.

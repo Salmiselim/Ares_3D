@@ -9,6 +9,7 @@ import { ProductService } from '../product.service';
 import { OrderRejectedError, OrderService, orderRef } from '../order.service';
 import { EMAIL_CONFIG, isEmailConfigured } from '../email.config';
 import { CustomRequestForm } from './custom-request-form/custom-request-form';
+import { FramedImage } from '../image-frame';
 
 type SendState = 'idle' | 'sending' | 'success' | 'error';
 type LoadState = 'loading' | 'ready' | 'error';
@@ -16,7 +17,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomRequestForm],
+  imports: [CommonModule, FormsModule, CustomRequestForm, FramedImage],
   templateUrl: './shop.html',
   styleUrl: './shop.css',
 })
@@ -208,7 +209,7 @@ export class Shop {
 
   private scrollTo(id: string): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    setTimeout(() => document.getElementById(id)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
   }
 
   async submitOrder(): Promise<void> {
