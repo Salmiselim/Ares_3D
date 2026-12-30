@@ -18,7 +18,7 @@
         <path d="M30 38 Q32 40 34 38" stroke="var(--ares-ink)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
       </svg>
     </span>
-    <span class="brand-text">
+    <span class="brand-text" lang="en">
       <span class="brand-name">ARES</span>
       <span class="brand-sub">3D STUDIO</span>
     </span>
@@ -30,10 +30,9 @@
     <a href="#custom">{{ t('nav.custom') }}</a>
     <a href="#about">{{ t('nav.about') }}</a>
     <a href="#contact">{{ t('nav.contact') }}</a>
-    <a [href]="instagramUrl" target="_blank" rel="noopener" class="nav-ig" aria-label="Instagram">
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-        <path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.8.25 2.23.42a3.7 3.7 0 0 1 1.37.9c.4.4.7.85.9 1.37.16.42.36 1.05.41 2.22.06 1.26.07 1.64.07 4.85s0 3.6-.07 4.85c-.05 1.17-.25 1.8-.42 2.22a3.7 3.7 0 0 1-.9 1.38c-.4.4-.85.7-1.37.9-.42.16-1.05.36-2.22.41-1.26.06-1.64.07-4.85.07s-3.6 0-4.85-.07c-1.17-.05-1.8-.25-2.22-.42a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.37c-.16-.42-.36-1.05-.41-2.22C2.2 15.6 2.2 15.22 2.2 12s0-3.6.07-4.85c.05-1.17.25-1.8.42-2.22.2-.52.5-.97.9-1.38.4-.4.85-.7 1.37-.9.42-.16 1.05-.36 2.22-.41C8.4 2.2 8.78 2.2 12 2.2zm0 1.95c-3.15 0-3.51 0-4.74.07-1.07.05-1.65.23-2.04.38-.51.2-.88.44-1.26.82-.38.38-.62.75-.82 1.26-.15.39-.33.97-.38 2.04-.06 1.23-.07 1.6-.07 4.74s0 3.5.07 4.74c.05 1.07.23 1.65.38 2.04.2.51.44.88.82 1.26.38.38.75.62 1.26.82.39.15.97.33 2.04.38 1.23.06 1.6.07 4.74.07s3.5 0 4.74-.07c1.07-.05 1.65-.23 2.04-.38.51-.2.88-.44 1.26-.82.38-.38.62-.75.82-1.26.15-.39.33-.97.38-2.04.06-1.23.07-1.6.07-4.74s0-3.5-.07-4.74c-.05-1.07-.23-1.65-.38-2.04a3.4 3.4 0 0 0-.82-1.26 3.4 3.4 0 0 0-1.26-.82c-.39-.15-.97-.33-2.04-.38C15.5 4.16 15.15 4.15 12 4.15zm0 3.32a4.53 4.53 0 1 1 0 9.06 4.53 4.53 0 0 1 0-9.06zm0 1.95a2.58 2.58 0 1 0 0 5.16 2.58 2.58 0 0 0 0-5.16zm4.75-2.5a1.06 1.06 0 1 1 0 2.12 1.06 1.06 0 0 1 0-2.12z"/>
-      </svg>
+    <a [href]="instagramUrl" target="_blank" rel="noopener" class="nav-ig" aria-label="Instagram" title="Instagram">
+      <!-- The Instagram glyph in the ARES colours (drawn in shop.css). -->
+      <span class="ig-glyph" aria-hidden="true"></span>
     </a>
     <button type="button" class="theme-toggle" (click)="theme.toggle()"
             [attr.aria-label]="theme.theme() === 'dark' ? t('nav.toLight') : t('nav.toDark')"
@@ -50,7 +49,8 @@
     <div class="lang-switch" role="group" [attr.aria-label]="t('nav.language')">
       @for (l of langs; track l) {
         <button type="button" [class.active]="i18n.lang() === l" [attr.aria-pressed]="i18n.lang() === l"
-                (click)="i18n.set(l)">{{ l.toUpperCase() }}</button>
+                [attr.lang]="l" [attr.aria-label]="langLabels[l].name" [title]="langLabels[l].name"
+                (click)="i18n.set(l)">{{ langLabels[l].short }}</button>
       }
     </div>
   </nav>
@@ -217,8 +217,10 @@
           {{ p.universe ? uniLabel(p.universe) : '' }}{{ p.universe && p.category ? ' · ' : '' }}{{ p.category ? catLabel(p.category) : '' }}
         </span>
       }
-      <h3 class="product-name">{{ p.name }}</h3>
-      <p class="product-desc">{{ p.description }}</p>
+      <!-- <bdi>: names and descriptions keep their own reading order (an English name in the
+           Arabic page keeps its full stop at the end). -->
+      <h3 class="product-name"><bdi>{{ p.name }}</bdi></h3>
+      <p class="product-desc"><bdi>{{ p.description }}</bdi></p>
       <div class="product-foot">
         <span class="product-price">
           {{ p.price }} <span class="cur">{{ currency }}</span>
@@ -245,6 +247,9 @@
   </div>
 </section>
 
+<!-- PARTNERS -->
+<app-partners-banner />
+
 <!-- CUSTOM REQUEST -->
 <app-custom-request-form [instagramUrl]="instagramUrl" />
 
@@ -252,7 +257,7 @@
 <footer id="contact" class="site-footer">
   <div class="footer-grid">
     <div>
-      <div class="footer-brand">
+      <div class="footer-brand" lang="en">
         <span class="brand-name">ARES</span>
         <span class="brand-sub">3D STUDIO</span>
       </div>
@@ -260,8 +265,9 @@
     </div>
     <div>
       <h4>{{ t('footer.contact') }}</h4>
-      <a [href]="'mailto:' + contactEmail">{{ contactEmail }}</a>
-      <a [href]="instagramUrl" target="_blank" rel="noopener">&#64;ares.3d.studio</a>
+      <!-- dir="ltr": in Arabic the @ would otherwise jump to the other end. -->
+      <a [href]="'mailto:' + contactEmail"><span dir="ltr">{{ contactEmail }}</span></a>
+      <a [href]="instagramUrl" target="_blank" rel="noopener"><span dir="ltr">&#64;ares.3d.studio</span></a>
     </div>
     <div>
       <h4>{{ t('footer.links') }}</h4>
@@ -272,7 +278,7 @@
     </div>
   </div>
   <div class="footer-bar">
-    <span>© {{ year }} ARES 3D Studio</span>
+    <span dir="ltr">© {{ year }} ARES 3D Studio</span>
   </div>
 </footer>
 
@@ -286,7 +292,7 @@
         <div class="modal-success">
           <div class="success-icon">✓</div>
           <h3>{{ t('order.sent') }}</h3>
-          <p>{{ t('order.thanks1') }} <strong>{{ p.name }}</strong>. {{ t('order.thanks2') }}</p>
+          <p>{{ t('order.thanks1') }} <strong><bdi>{{ p.name }}</bdi></strong>. {{ t('order.thanks2') }}</p>
           @if (orderRefShown()) {
             <p class="order-ref">{{ t('order.number') }} <strong>#{{ orderRefShown() }}</strong></p>
           }
@@ -308,19 +314,19 @@
           </div>
         }
 
-        <h3 class="modal-title">{{ p.name }}</h3>
+        <h3 class="modal-title"><bdi>{{ p.name }}</bdi></h3>
         <p class="modal-sub">
           {{ p.price }} {{ currency }} {{ t('order.perUnit') }}
           @if (isOnSale(p)) { <s class="old-price">{{ p.oldPrice }} {{ currency }}</s> }
         </p>
 
-        @if (p.details) { <p class="modal-details">{{ p.details }}</p> }
+        @if (p.details) { <p class="modal-details"><bdi>{{ p.details }}</bdi></p> }
 
         @if (p.material || p.dimensions || p.leadTime) {
           <dl class="spec-list">
-            @if (p.material) { <div><dt>{{ t('order.material') }}</dt><dd>{{ p.material }}</dd></div> }
-            @if (p.dimensions) { <div><dt>{{ t('order.size') }}</dt><dd>{{ p.dimensions }}</dd></div> }
-            @if (p.leadTime) { <div><dt>{{ t('order.readyIn') }}</dt><dd>{{ p.leadTime }}</dd></div> }
+            @if (p.material) { <div><dt>{{ t('order.material') }}</dt><dd><bdi>{{ p.material }}</bdi></dd></div> }
+            @if (p.dimensions) { <div><dt>{{ t('order.size') }}</dt><dd><bdi>{{ p.dimensions }}</bdi></dd></div> }
+            @if (p.leadTime) { <div><dt>{{ t('order.readyIn') }}</dt><dd><bdi>{{ p.leadTime }}</bdi></dd></div> }
           </dl>
         }
 
@@ -343,7 +349,7 @@
               <span>{{ t('order.colour') }}</span>
               <div class="color-options">
                 @for (c of p.colors; track c) {
-                  <button type="button" class="chip" [class.active]="color() === c" (click)="color.set(c)">{{ c }}</button>
+                  <button type="button" class="chip" [class.active]="color() === c" (click)="color.set(c)"><bdi>{{ c }}</bdi></button>
                 }
               </div>
             </label>
@@ -356,7 +362,7 @@
 
           <label>
             <span>{{ t('order.phone') }}</span>
-            <input type="tel" [ngModel]="customerPhone()" (ngModelChange)="customerPhone.set($event)" name="phone" required autocomplete="tel" placeholder="+216 …" />
+            <input type="tel" dir="ltr" [ngModel]="customerPhone()" (ngModelChange)="customerPhone.set($event)" name="phone" required autocomplete="tel" placeholder="+216 …" />
           </label>
 
           <label>

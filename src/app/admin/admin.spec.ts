@@ -51,6 +51,12 @@ describe('Admin', () => {
     expect(el.querySelector('app-admin-orders')).not.toBeNull();
   });
 
+  it('stays in English, left to right, even if the shop was left in Arabic', async () => {
+    const el = (await render()).nativeElement as HTMLElement;
+    expect(el.getAttribute('lang')).toBe('en');
+    expect(el.getAttribute('dir')).toBe('ltr');
+  });
+
   it('shows the sign-in form when nobody is signed in', async () => {
     supabase.email = null;
     const el = (await render()).nativeElement as HTMLElement;

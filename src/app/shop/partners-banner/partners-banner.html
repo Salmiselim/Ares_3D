@@ -1,0 +1,29 @@
+@if (count) {
+  <section id="partners" class="partners" aria-labelledby="partners-title">
+    <div class="partners-head">
+      <h2 id="partners-title">{{ t('partners.title1') }} <span class="accent">{{ t('partners.title2') }}</span></h2>
+      <p>{{ t('partners.sub') }}</p>
+    </div>
+
+    <div class="marquee" [style.--marquee-time]="seconds + 's'">
+      <ul class="marquee-track">
+        @for (p of loop; track $index) {
+          <!-- Only the first row is read out; the repeats are just for the loop. -->
+          <li class="partner" [attr.aria-hidden]="$index >= count ? 'true' : null">
+            <span class="partner-logo" role="img" [attr.aria-label]="p.name" [title]="p.name"
+                  [style.--w]="p.w" [style.--h]="p.h">
+              @for (layer of p.layers; track $index) {
+                @if (layer.image) {
+                  <span class="partner-layer partner-own" [style.--image]="layer.image"></span>
+                } @else {
+                  <span class="partner-layer partner-ink" [style.--mask]="layer.mask"
+                        [style.--ink-light]="layer.light" [style.--ink-dark]="layer.dark"></span>
+                }
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+}

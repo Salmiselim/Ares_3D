@@ -51,13 +51,13 @@
   line-height: 1;
 }
 .brand-name {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Cairo', sans-serif;
   font-size: 1.7rem;
   letter-spacing: 0.06em;
   color: var(--ares-teal-dark);
 }
 .brand-sub {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Cairo', sans-serif;
   font-size: 0.85rem;
   letter-spacing: 0.18em;
   color: var(--ares-orange);
@@ -90,8 +90,11 @@
   transition: transform 0.22s var(--ease);
 }
 .site-nav a:not(.nav-ig):hover::after { transform: scaleX(1); }
+:host-context([dir='rtl']) .site-nav a:not(.nav-ig)::after { transform-origin: right; }
 
 .nav-ig {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -99,9 +102,39 @@
   height: 38px;
   border-radius: 50%;
   background: var(--ares-teal-soft);
-  color: var(--ares-teal-dark);
 }
-.nav-ig:hover { background: var(--ares-teal); color: white; }
+/* Hovered, the button fills with the ARES colours and the glyph turns white. */
+.nav-ig::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(45deg, var(--ares-orange), var(--ares-teal));
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+/* The Instagram glyph (rounded square, lens and flash), painted with the crest's orange
+   running into the helmet's teal, as in the ARES logo; both are lighter in dark mode. */
+.ig-glyph {
+  --ig-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Crect x='2.75' y='2.75' width='18.5' height='18.5' rx='5.25'/%3E%3Ccircle cx='12' cy='12' r='4.25'/%3E%3Ccircle cx='17.45' cy='6.55' r='1.3' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+  position: relative;
+  width: 21px;
+  height: 21px;
+  background: linear-gradient(45deg, var(--ares-orange-dark) 12%, var(--ares-teal-dark) 88%);
+  -webkit-mask: var(--ig-glyph) center / contain no-repeat;
+          mask: var(--ig-glyph) center / contain no-repeat;
+}
+.ig-glyph::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease);
+}
+.nav-ig:hover::before, .nav-ig:hover .ig-glyph::after,
+.nav-ig:focus-visible::before, .nav-ig:focus-visible .ig-glyph::after { opacity: 1; }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -194,7 +227,7 @@
 .badge {
   position: absolute;
   top: 14px;
-  left: 14px;
+  inset-inline-start: 14px;
   z-index: 2;
   background: var(--ares-orange);
   color: var(--ares-on-accent);
@@ -230,7 +263,7 @@
   flex: 1;
 }
 .product-name {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Cairo', sans-serif;
   font-size: 1.55rem;
   letter-spacing: 0.04em;
   color: var(--ares-teal-dark);
@@ -249,7 +282,7 @@
   margin-top: 8px;
 }
 .product-price {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Cairo', sans-serif;
   font-size: 1.7rem;
   color: var(--ares-ink);
   letter-spacing: 0.04em;
@@ -257,7 +290,7 @@
 .product-price .cur {
   font-size: 0.9rem;
   color: var(--ares-orange-dark);
-  margin-left: 2px;
+  margin-inline-start: 2px;
 }
 
 /* ---------- About ---------- */
@@ -310,7 +343,7 @@
   font-size: 0.9rem;
 }
 .site-footer h4 {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Cairo', sans-serif;
   font-size: 1.15rem;
   letter-spacing: 0.1em;
   color: var(--ares-orange);
@@ -367,8 +400,9 @@
 }
 .modal-close {
   position: absolute;
+  z-index: 3; /* above the product photo, which is zoomed with a transform */
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -458,7 +492,7 @@
   font-size: 1rem;
 }
 .order-total strong {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Cairo', sans-serif;
   font-size: 1.4rem;
   color: var(--ares-teal-dark);
   letter-spacing: 0.04em;
@@ -516,8 +550,8 @@
   text-transform: uppercase; color: var(--ares-orange-dark);
 }
 .old-price {
-  font-family: 'Inter', sans-serif; font-size: 0.85rem;
-  color: var(--ares-ink-soft); margin-left: 6px; font-weight: 400;
+  font-family: 'Inter', 'Cairo', sans-serif; font-size: 0.85rem;
+  color: var(--ares-ink-soft); margin-inline-start: 6px; font-weight: 400;
 }
 .category-chips {
   display: flex; flex-wrap: wrap; justify-content: center;
@@ -588,7 +622,16 @@
   transition: background 0.18s var(--ease), color 0.18s var(--ease);
 }
 .lang-switch button.active { background: var(--ares-teal); color: white; }
+/* Phone numbers read left to right, even in Arabic (dir="ltr" on the field), but line up
+   with the other fields. */
+:host-context([dir='rtl']) input[type='tel'] { text-align: right; }
 .lang-switch button:not(.active):hover { background: var(--ares-surface); }
+/* The Arabic letter ع looks as big as EN and FR only a little larger, and Cairo sits it low. */
+/* The Arabic title: Cairo is wider than Bebas Neue, so a size that keeps it to two lines like
+   the English one; "ثلاثية الأبعاد" (3D) never splits. */
+.hero-title:lang(ar) { font-size: clamp(2.1rem, 5vw, 3.7rem); line-height: 1.3; }
+.hero-title .accent:lang(ar) { white-space: nowrap; }
+.lang-switch button:lang(ar) { font-size: 1.05rem; line-height: 1; padding-bottom: 7px; padding-top: 3px; }
 
 /* ---------- Shop by universe ---------- */
 .universes { padding-bottom: 40px; scroll-margin-top: 56px; } /* keeps the banner clear of the sticky header */
@@ -599,7 +642,7 @@
 .universe-tile {
   position: relative; overflow: hidden; aspect-ratio: 4 / 5;
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
-  padding: 20px; border-radius: var(--radius-lg); text-align: left; color: white;
+  padding: 20px; border-radius: var(--radius-lg); text-align: start; color: white;
   background: var(--tile-bg, var(--ares-teal));
   box-shadow: var(--shadow-md);
   transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
@@ -620,7 +663,7 @@
 .universe-tile[data-universe='samurai'] { --tile-bg: linear-gradient(135deg, #8c1d1d, #2a0d0d); }
 .universe-name, .universe-count { position: relative; z-index: 1; }
 .universe-name {
-  font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-family: 'Bebas Neue', 'Cairo', sans-serif; font-size: clamp(1.8rem, 3vw, 2.5rem);
   letter-spacing: 0.03em; line-height: 1;
 }
 .universe-count { font-size: 0.85rem; font-weight: 600; opacity: 0.9; margin-top: 4px; }
@@ -648,7 +691,7 @@
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 .back-link {
-  position: absolute; top: 16px; left: 16px;
+  position: absolute; top: 16px; inset-inline-start: 16px;
   font-weight: 600; font-size: 0.88rem; color: var(--ares-on-accent);
   padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.92);
 }
@@ -658,7 +701,7 @@
 .universe-foot { display: flex; justify-content: center; margin-top: 36px; }
 .sub-title { font-size: 1.6rem; margin: 0 0 18px; }
 .chip-count {
-  display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px;
+  display: inline-block; min-width: 20px; margin-inline-start: 4px; padding: 0 6px;
   border-radius: 999px; font-size: 0.72rem; line-height: 18px;
   background: var(--ares-teal-soft); color: var(--ares-teal-dark);
 }

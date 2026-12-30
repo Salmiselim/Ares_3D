@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Shop } from './shop';
 import { ProductService } from '../product.service';
 import { Product, STARTER_PRODUCTS } from '../products';
+import { PARTNERS } from '../partners';
 import { OrderRejectedError, OrderService } from '../order.service';
 
 /** Stand-in for Supabase so the tests never touch the live database. */
@@ -70,6 +71,32 @@ describe('Shop', () => {
     expect(img.style.getPropertyValue('--zoom')).toBe('2');
   });
 
+  it('shows the partner logos in a sliding row, read out once', async () => {
+    const el = await render();
+    const named = [...el.querySelectorAll('#partners .partner:not([aria-hidden]) [role=img]')].map((l) => l.getAttribute('aria-label'));
+    expect(named).toEqual(PARTNERS.map((p) => p.name));
+    const copies = el.querySelectorAll('#partners .partner').length / PARTNERS.length;
+    expect(Number.isInteger(copies) && copies >= 2 && copies % 2 === 0).toBe(true);
+    expect(el.querySelector('#partners h2')?.textContent).toContain('partners');
+  });
+
+  it('draws each logo in its own colours, with theme colours only for the parts that need them', async () => {
+    const el = await render();
+    const logos = [...el.querySelectorAll('#partners .partner:not([aria-hidden]) [role=img]')];
+    PARTNERS.forEach((p, i) => {
+      const own = logos[i].querySelector<HTMLElement>('.partner-own');
+      if (p.colour) expect(own?.style.getPropertyValue('--image')).toContain(`partners/${p.id}.png`);
+      else expect(own).toBeNull();
+      const inks = [...logos[i].querySelectorAll<HTMLElement>('.partner-ink')];
+      expect(inks.length).toBe(p.inks.length);
+      inks.forEach((ink, n) => {
+        expect(ink.style.getPropertyValue('--mask')).toContain(`partners/${p.id}-ink${n + 1}.png`);
+        expect(ink.style.getPropertyValue('--ink-light')).toBe(p.inks[n].light);
+        expect(ink.style.getPropertyValue('--ink-dark')).toBe(p.inks[n].dark);
+      });
+    });
+  });
+
   it('should show sold-out products without an order button', async () => {
     fake.rows[1].inStock = false;
     const el = await render();
@@ -126,5 +153,40 @@ describe('Shop', () => {
     expect(el.textContent).toContain('Porte-clés');
     expect(document.documentElement.lang).toBe('fr');
     fixture.componentInstance.i18n.set('en');
+  });
+
+  it('switches the shop to Arabic and lays it out right to left', async () => {
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const switchLabels = [...el.querySelectorAll('.lang-switch button')].map((b) => b.textContent?.trim());
+    expect(switchLabels).toEqual(['EN', 'FR', 'ع']);
+
+    (el.querySelectorAll('.lang-switch button')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(document.documentElement.lang).toBe('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+    expect(el.querySelector('#products h2')?.textContent).toContain('منتجاتنا');
+    expect(el.querySelector('#products .product-price .cur')?.textContent?.trim()).toBe('د.ت');
+    // The brand and the e-mail address stay as they are written.
+    expect(el.querySelector('.brand-text')?.getAttribute('lang')).toBe('en');
+    expect(el.querySelector('.site-footer a span[dir="ltr"]')).not.toBeNull();
+
+    fixture.componentInstance.i18n.set('en');
+    fixture.detectChanges();
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(el.querySelector('#products .product-price .cur')?.textContent?.trim()).toBe('DT');
+  });
+
+  it('counts items with the right plural form in each language', async () => {
+    const fixture = TestBed.createComponent(Shop);
+    const shop = fixture.componentInstance;
+    shop.i18n.set('ar');
+    expect([1, 2, 5, 12, 100].map((n) => shop.countLabel(n))).toEqual(['منتج واحد', 'منتجان', '5 منتجات', '12 منتجًا', '100 منتج']);
+    shop.i18n.set('fr');
+    expect([1, 2, 12].map((n) => shop.countLabel(n))).toEqual(['1 article', '2 articles', '12 articles']);
+    shop.i18n.set('en');
+    expect([1, 2, 12].map((n) => shop.countLabel(n))).toEqual(['1 item', '2 items', '12 items']);
   });
 });

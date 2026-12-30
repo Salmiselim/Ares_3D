@@ -1,16 +1,24 @@
 /* ============================================
-   ARES 3D Studio — French / English text
+   ARES 3D Studio — English / French / Arabic text
    --------------------------------------------
-   Every piece of shop text lives here, in both languages.
-   To change a sentence, edit it in EN and FR below.
+   Every piece of shop text lives here, in all three languages.
+   To change a sentence, edit it in EN, FR and AR below.
+   Arabic reads right to left: choosing it also flips the page.
    Product names and descriptions are shown as typed in the admin.
    ============================================ */
 
 import { DOCUMENT, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
-export type Lang = 'en' | 'fr';
-export const LANGS: Lang[] = ['en', 'fr'];
+export type Lang = 'en' | 'fr' | 'ar';
+export const LANGS: Lang[] = ['en', 'fr', 'ar'];
+
+/** The language switch: a short label, and each language's own name (read by screen readers). */
+export const LANG_LABELS: Record<Lang, { short: string; name: string }> = {
+  en: { short: 'EN', name: 'English' },
+  fr: { short: 'FR', name: 'Français' },
+  ar: { short: 'ع', name: 'العربية' },
+};
 
 const EN = {
   // Header / navigation
@@ -41,7 +49,7 @@ const EN = {
   'uni.title1': 'Shop by',
   'uni.title2': 'universe',
   'uni.sub': 'Pick your world, then find its figurines, katanas, keychains, masks and props.',
-  'uni.items': '{n} items',
+  'uni.items': '{n} items', // see I18n.count() for languages with more plural forms
   'uni.item': '1 item',
   'uni.soon': 'Coming soon',
   'uni.back': '← All universes',
@@ -75,6 +83,7 @@ const EN = {
   'card.sale': 'Sale',
   'card.bestSeller': 'Best seller',
   'card.order': 'Order',
+  'card.currency': 'DT',
 
   // About
   'about.title': 'About ',
@@ -82,6 +91,9 @@ const EN = {
   'about.link1': 'Send it to us below',
   'about.text2': 'or DM us on',
   'about.text3': "with your reference image — we'll quote you back the same day.",
+  'partners.title1': 'Our',
+  'partners.title2': 'partners',
+  'partners.sub': 'Brands and shops that trust ARES 3D Studio.',
 
   // Footer
   'footer.tag': 'Custom 3D prints, made to order.',
@@ -217,12 +229,16 @@ const FR: Record<TKey, string> = {
   'card.sale': 'Promo',
   'card.bestSeller': 'Meilleure vente',
   'card.order': 'Commander',
+  'card.currency': 'DT',
 
   'about.title': 'À propos d’',
   'about.text1': "Nous sommes un petit atelier tunisien passionné, qui donne vie aux idées couche après couche. Chaque commande est imprimée, finie et emballée à la main. Une idée sur mesure ?",
   'about.link1': 'Envoyez-la-nous plus bas',
   'about.text2': 'ou écrivez-nous sur',
   'about.text3': 'avec votre image de référence — on vous répond avec un prix le jour même.',
+  'partners.title1': 'Nos',
+  'partners.title2': 'partenaires',
+  'partners.sub': 'Les marques et boutiques qui font confiance à ARES 3D Studio.',
 
   'footer.tag': 'Impressions 3D sur mesure, fabriquées à la commande.',
   'footer.contact': 'Contact',
@@ -296,7 +312,147 @@ const FR: Record<TKey, string> = {
   'db.colour': 'Merci de choisir une des couleurs disponibles.',
 };
 
-const DICTS: Record<Lang, Record<TKey, string>> = { en: EN, fr: FR };
+// Arabic: written right to left — choosing it flips the whole page (see apply() below).
+const AR: Record<TKey, string> = {
+  'nav.universes': 'العوالم',
+  'nav.products': 'المنتجات',
+  'nav.custom': 'طلب خاص',
+  'nav.about': 'من نحن',
+  'nav.contact': 'اتصل بنا',
+  'nav.language': 'اللغة',
+  'nav.toDark': 'التبديل إلى الوضع الداكن',
+  'nav.toLight': 'التبديل إلى الوضع الفاتح',
+
+  'hero.eyebrow': 'صُنع حسب الطلب في تونس',
+  'hero.title1': 'منتجات مطبوعة',
+  'hero.title2': 'ثلاثية الأبعاد',
+  'hero.title3': 'مصنوعة خصيصًا لك.',
+  'hero.sub': 'مجسّمات، سيوف كاتانا، ميداليات مفاتيح، أقنعة وإكسسوارات — نصمّمها ونطبعها في ورشتنا. اختر منتجًا، اطلبه، ونوصله إليك خلال 3 إلى 5 أيام.',
+  'hero.browse': 'تصفّح المنتجات',
+  'hero.instagram': 'شاهد أعمالنا على إنستغرام',
+
+  'best.title1': 'الأكثر',
+  'best.title2': 'مبيعًا',
+  'best.sub': 'المفضّلة لدى زبائننا.',
+
+  'uni.title1': 'تسوّق حسب',
+  'uni.title2': 'عالمك',
+  'uni.sub': 'اختر عالمك، ثم اكتشف مجسّماته وسيوف الكاتانا وميداليات المفاتيح والأقنعة والإكسسوارات.',
+  'uni.items': 'منتجان|{n} منتجات|{n} منتجًا|{n} منتج', // 2 | 3–10 | 11–99 | 100 and more
+  'uni.item': 'منتج واحد',
+  'uni.soon': 'قريبًا',
+  'uni.back': '→ كل العوالم', // the arrow points right: "back" in a right-to-left page
+  'uni.empty': 'لا شيء هنا بعد — قطع جديدة قادمة قريبًا. لديك فكرة؟ أرسل لنا طلبًا خاصًا في الأسفل.',
+  'uni.anime': 'أنمي',
+  'uni.marvel': 'مارفل',
+  'uni.disney': 'ديزني',
+  'uni.samurai': 'ساموراي',
+  'uni.other': 'أخرى',
+
+  'cat.all': 'الكل',
+  'cat.figurines': 'مجسّمات',
+  'cat.katanas': 'كاتانا',
+  'cat.keychains': 'ميداليات مفاتيح',
+  'cat.masks': 'أقنعة',
+  'cat.props': 'إكسسوارات',
+  'cat.other': 'أخرى',
+  'cat.empty': 'لا توجد {cat} بعد — ستصل قريبًا. تابعنا على إنستغرام.',
+
+  'products.title': 'منتجاتنا',
+  'products.sub': 'اضغط على أي بطاقة للطلب. الطلبات الخاصة مرحّب بها.',
+  'products.filter': 'التصفية حسب الفئة',
+  'products.loadError': 'تعذّر تحميل المنتجات حاليًا.',
+  'products.retry': 'أعد المحاولة',
+  'products.none': 'منتجات جديدة قادمة قريبًا — تابعنا على إنستغرام.',
+
+  'card.soldOut': 'نفدت الكمية',
+  'card.sale': 'تخفيض',
+  'card.bestSeller': 'الأكثر مبيعًا',
+  'card.order': 'اطلب',
+  'card.currency': 'د.ت',
+
+  'about.title': 'عن ',
+  'about.text1': 'نحن ورشة تونسية صغيرة شغوفة بتحويل الأفكار إلى حقيقة، طبقةً تلو الأخرى. كل طلب يُطبع ويُشطَّب ويُغلَّف يدويًا. لديك فكرة خاصة؟',
+  'about.link1': 'أرسلها لنا في الأسفل',
+  'about.text2': 'أو راسلنا على',
+  'about.text3': 'مع صورة مرجعية — ونرسل لك السعر في اليوم نفسه.',
+  'partners.title1': 'شركاء',
+  'partners.title2': 'النجاح',
+  'partners.sub': 'علامات تجارية ومتاجر تثق في ARES 3D Studio.',
+
+  'footer.tag': 'طباعة ثلاثية الأبعاد حسب الطلب.',
+  'footer.contact': 'اتصل بنا',
+  'footer.links': 'روابط سريعة',
+  'footer.custom': 'طلب خاص',
+
+  'order.close': 'إغلاق',
+  'order.perUnit': 'للقطعة',
+  'order.material': 'المادة',
+  'order.size': 'الحجم',
+  'order.readyIn': 'جاهز خلال',
+  'order.soldOut': 'هذا المنتج غير متوفر حاليًا. راسلنا على إنستغرام لنعلمك عند عودته.',
+  'order.quantity': 'الكمية',
+  'order.decrease': 'إنقاص',
+  'order.increase': 'زيادة',
+  'order.colour': 'اللون',
+  'order.name': 'الاسم',
+  'order.phone': 'الهاتف',
+  'order.address': 'عنوان التوصيل',
+  'order.notes': 'ملاحظات (اختياري)',
+  'order.notesPlaceholder': 'تخصيص، لون، رابط لصورة مرجعية…',
+  'order.total': 'المجموع',
+  'order.sending': 'جارٍ الإرسال…',
+  'order.place': 'تأكيد الطلب',
+  'order.sent': 'تم إرسال طلبك!',
+  'order.thanks1': 'شكرًا — استلمنا طلبك:',
+  'order.thanks2': 'سنتصل بك قريبًا لتأكيده.',
+  'order.number': 'رقم طلبك:',
+  'order.photo': 'الصورة {n}',
+  'order.errFields': 'يرجى إدخال اسمك ورقم هاتفك وعنوانك.',
+  'order.errColour': 'يرجى اختيار لون.',
+  'order.errNotConfigured': 'استقبال الطلبات غير مُفعَّل بعد. يرجى التواصل معنا مباشرة على إنستغرام.',
+  'order.errFailed': 'عذرًا، تعذّر إرسال الطلب. حاول مجددًا، أو راسلنا على إنستغرام.',
+
+  'custom.eyebrow': 'مصنوع خصيصًا لك',
+  'custom.title1': 'لديك فكرة',
+  'custom.title2': 'خاصة؟',
+  'custom.title3': '',
+  'custom.intro': 'مجسّم لشخصيتك المفضّلة، سيف كاتانا، قناع، هدية تحمل اسمًا… صِفها لنا، وأضف صورة مرجعية إن وُجدت، وسنرسل لك السعر — غالبًا في اليوم نفسه.',
+  'custom.step1': 'أخبرنا بفكرتك',
+  'custom.step2': 'نرسل لك عرض سعر',
+  'custom.step3': 'نطبع ونوصّل',
+  'custom.sent': 'تم إرسال طلبك!',
+  'custom.sentText': 'شكرًا — سنتصل بك قريبًا على هاتفك ومعنا السعر.',
+  'custom.number': 'رقم طلبك:',
+  'custom.another': 'أرسل فكرة أخرى',
+  'custom.what': 'ماذا تريد أن نصنع لك؟ *',
+  'custom.whatPlaceholder': 'مثال: مجسّم ملوّن لرينغوكو بطول 25 سم، حسب الصورة أدناه',
+  'custom.photos': 'صور مرجعية (اختياري، حتى {n})',
+  'custom.removePhoto': 'حذف الصورة',
+  'custom.uploading': 'جارٍ الرفع…',
+  'custom.addPhoto': '+ صورة',
+  'custom.size': 'الحجم',
+  'custom.sizePlaceholder': 'مثال: بطول 10 سم',
+  'custom.quantity': 'الكمية',
+  'custom.budget': 'الميزانية',
+  'custom.budgetPlaceholder': 'مثال: حوالي 80 د.ت',
+  'custom.name': 'الاسم *',
+  'custom.phone': 'الهاتف *',
+  'custom.sending': 'جارٍ الإرسال…',
+  'custom.send': 'أرسل فكرتي',
+  'custom.chat1': 'تفضّل الدردشة؟ راسلنا على',
+  'custom.errContact': 'يرجى إدخال اسمك ورقم هاتفك لنتمكّن من الرد عليك.',
+  'custom.errIdea': 'أخبرنا قليلًا عمّا تريد أن نصنعه لك.',
+  'custom.errUploading': 'يرجى الانتظار حتى يكتمل رفع الصور.',
+  'custom.errUpload': 'تعذّر رفع {file}. جرّب صورة JPG أو PNG أصغر من 5 ميغابايت.',
+  'custom.errFailed': 'عذرًا، تعذّر إرسال طلبك. حاول مجددًا، أو راسلنا على إنستغرام.',
+
+  'db.unavailable': 'هذا المنتج لم يعد متوفرًا.',
+  'db.soldOut': 'عذرًا، نفدت كمية هذا المنتج.',
+  'db.colour': 'يرجى اختيار أحد الألوان المتوفرة.',
+};
+
+const DICTS: Record<Lang, Record<TKey, string>> = { en: EN, fr: FR, ar: AR };
 const STORAGE_KEY = 'ares-lang';
 
 /** Database error messages (always English) mapped to their translation. */
@@ -314,15 +470,16 @@ export class I18n {
   /** The page is pre-rendered in English; the visitor's language is applied once it opens. */
   readonly lang = signal<Lang>('en');
 
-  /** Picks the saved language, or French when the browser is in French. Call once in the browser. */
+  /** Picks the saved language, or the browser's when it is French or Arabic. Call once in the browser. */
   restore(): void {
     if (!this.isBrowser) return;
     let saved: string | null = null;
     try {
       saved = localStorage.getItem(STORAGE_KEY);
     } catch {}
-    const browserFr = (navigator.language || '').toLowerCase().startsWith('fr');
-    this.apply(saved === 'fr' || saved === 'en' ? saved : browserFr ? 'fr' : 'en');
+    const browser = (navigator.language || '').toLowerCase();
+    const fromBrowser: Lang = browser.startsWith('fr') ? 'fr' : browser.startsWith('ar') ? 'ar' : 'en';
+    this.apply(LANGS.includes(saved as Lang) ? (saved as Lang) : fromBrowser);
   }
 
   set(lang: Lang): void {
@@ -339,6 +496,17 @@ export class I18n {
     return text;
   }
 
+  /**
+   * A number of things: "{n} items". A translation may give one form per plural category,
+   * separated by "|" in the order two|few|many|other — Arabic says 2, 3–10, 11–99 and 100+
+   * differently — and the right one is picked for n.
+   */
+  count(key: TKey, n: number): string {
+    const forms = (DICTS[this.lang()][key] ?? EN[key]).split('|');
+    const at = ['two', 'few', 'many', 'other'].indexOf(new Intl.PluralRules(this.lang()).select(n));
+    return (forms.length === 1 ? forms[0] : forms[at < 0 ? forms.length - 1 : at]).replace('{n}', String(n));
+  }
+
   /** Translates a known database message, otherwise returns it unchanged. */
   dbMessage(message: string): string {
     const key = DB_MESSAGES[message];
@@ -347,6 +515,8 @@ export class I18n {
 
   private apply(lang: Lang): void {
     this.lang.set(lang);
-    this.document.documentElement.lang = lang;
+    const html = this.document.documentElement;
+    html.lang = lang;
+    html.dir = lang === 'ar' ? 'rtl' : 'ltr'; // Arabic reads right to left: the layout follows
   }
 }

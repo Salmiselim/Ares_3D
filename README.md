@@ -55,13 +55,23 @@ Go to **`/admin`** on the site (for example
 The home page has a **Shop by universe** section: open a universe (e.g.
 Anime) to see its products grouped by category (Anime · Keychains, Anime ·
 Figurines…). To add a category or universe, add it in
-`src/app/products.ts`, in `src/app/i18n.ts` (its English and French name)
+`src/app/products.ts`, in `src/app/i18n.ts` (its English, French and Arabic name)
 and in the `CATEGORIES & UNIVERSES` part of `supabase/setup.sql`.
 
-**French / English:** visitors switch language with the **EN | FR** button at
-the top. The choice is remembered, and French browsers open in French. All
-shop text is in [`src/app/i18n.ts`](src/app/i18n.ts). Product names and
-descriptions are shown as you type them in the admin.
+**English / French / Arabic:** visitors switch language with the **EN | FR | ع**
+button at the top. The choice is remembered, and French or Arabic browsers open
+in their language. In Arabic the whole shop reads right to left (prices in د.ت);
+the admin always stays in English. All shop text is in
+[`src/app/i18n.ts`](src/app/i18n.ts). Product names and descriptions are shown
+as you type them in the admin.
+
+**Partners banner:** the home page shows the partner logos sliding slowly
+in a loop (it pauses under the mouse, and stays still for visitors who
+turned off animations). Each logo keeps its own colours; only the parts that
+would disappear into the page change colour (white lettering turns dark on the
+light page, dark lettering turns light in dark mode). The list is in
+`src/app/partners.ts`; the logo files are in `public/partners/`, made with
+`tools/partner-logos/`.
 
 **Adjusting photos:** in the product editor, tap a photo (or its ⤢ button)
 to zoom and drag it so the shop card shows the right part. Tick
@@ -228,7 +238,7 @@ Rebuild only when you change the code.
 | `src/app/custom-request.service.ts` | Saving and loading custom requests    |
 | `src/app/shop/custom-request-form/` | The “Have a custom idea?” form        |
 | `src/app/products.ts`           | Product fields, categories, universes     |
-| `src/app/i18n.ts`               | All shop text in English and French       |
+| `src/app/i18n.ts`               | All shop text in English, French, Arabic  |
 | `vercel.json`                   | Vercel build settings                     |
 | `src/styles.css`                | Brand colours (light + dark), fonts, buttons |
 | `src/app/theme.ts`              | Light / dark mode switch                  |

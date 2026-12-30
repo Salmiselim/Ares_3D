@@ -3,13 +3,14 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { CATEGORIES, CURRENCY, Category, Product, UNIVERSES, Universe, isOnSale } from '../products';
-import { I18n, LANGS, TKey } from '../i18n';
+import { I18n, LANGS, LANG_LABELS, TKey } from '../i18n';
 import { ThemeService } from '../theme';
 import { ProductService } from '../product.service';
 import { OrderRejectedError, OrderService, orderRef } from '../order.service';
 import { EMAIL_CONFIG, isEmailConfigured } from '../email.config';
 import { CustomRequestForm } from './custom-request-form/custom-request-form';
 import { FramedImage } from '../image-frame';
+import { PartnersBanner } from './partners-banner/partners-banner';
 
 type SendState = 'idle' | 'sending' | 'success' | 'error';
 type LoadState = 'loading' | 'ready' | 'error';
@@ -17,7 +18,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomRequestForm, FramedImage],
+  imports: [CommonModule, FormsModule, CustomRequestForm, FramedImage, PartnersBanner],
   templateUrl: './shop.html',
   styleUrl: './shop.css',
 })
@@ -30,8 +31,12 @@ export class Shop {
   readonly theme = inject(ThemeService);
   readonly t = this.i18n.t.bind(this.i18n);
   readonly langs = LANGS;
+  readonly langLabels = LANG_LABELS;
 
-  readonly currency = CURRENCY;
+  /** "DT", or "د.ت" in Arabic (the order e-mail always says DT). */
+  get currency(): string {
+    return this.t('card.currency');
+  }
   readonly isOnSale = isOnSale;
   readonly instagramUrl = 'https://www.instagram.com/ares.3d.studio/';
   readonly contactEmail = EMAIL_CONFIG.toEmail;
@@ -137,7 +142,7 @@ export class Shop {
   }
 
   countLabel(n: number): string {
-    return n === 1 ? this.t('uni.item') : this.t('uni.items', { n });
+    return n === 1 ? this.t('uni.item') : this.i18n.count('uni.items', n);
   }
 
   openUniverse(u: Universe): void {

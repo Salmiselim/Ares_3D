@@ -24,6 +24,7 @@ type Tab = 'orders' | 'requests' | 'products';
   templateUrl: './admin.html',
   styleUrls: ['./admin-shared.css'],
   styles: [':host { display: block; min-height: 100vh; background: var(--ares-admin-bg); }'],
+  host: { lang: 'en', dir: 'ltr' }, // the admin is in English, even when the shop was left in Arabic
 })
 export class Admin {
   private readonly supabase = inject(SupabaseService);
