@@ -1,4 +1,4 @@
-import { Component, DestroyRef, signal, computed, PLATFORM_ID, inject, afterNextRender } from '@angular/core';
+import { Component, DestroyRef, signal, computed, effect, PLATFORM_ID, inject, afterNextRender, viewChild } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -11,6 +11,9 @@ import { EMAIL_CONFIG, isEmailConfigured } from '../email.config';
 import { CustomRequestForm } from './custom-request-form/custom-request-form';
 import { FramedImage } from '../image-frame';
 import { PartnersBanner } from './partners-banner/partners-banner';
+import { PhotoQuery, ProductSearch } from './product-search/product-search';
+import { buildSearchIndex, searchProducts } from '../search';
+import { closestProducts } from '../photo-vectors';
 
 type SendState = 'idle' | 'sending' | 'success' | 'error';
 type LoadState = 'loading' | 'ready' | 'error';
@@ -18,7 +21,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomRequestForm, FramedImage, PartnersBanner],
+  imports: [CommonModule, FormsModule, CustomRequestForm, FramedImage, PartnersBanner, ProductSearch],
   templateUrl: './shop.html',
   styleUrl: './shop.css',
 })
@@ -49,10 +52,36 @@ export class Shop {
   readonly categories = CATEGORIES;
 
   readonly bestSellers = computed(() => this.products().filter((p) => p.isBestSeller));
-  readonly categoryCounts = computed(() => countBy(this.products(), (p) => p.category));
+
+  // ---------- Search (the bar above the products) ----------
+  readonly query = signal('');
+  readonly photo = signal<PhotoQuery | null>(null);
+  private readonly searchIndex = computed(() => buildSearchIndex(this.products()));
+  private readonly textSearch = computed(() => searchProducts(this.searchIndex(), this.query()));
+  /** True while words or a photo are searched for. */
+  readonly searching = computed(() => !!this.textSearch() || !!this.photo());
+  /** False when no product has every word typed and the closest ones are shown instead. */
+  readonly exactMatch = computed(() => this.textSearch()?.exact ?? true);
+  /** The products matching the search (all of them when there is none), best match first. */
+  readonly searched = computed(() => {
+    const text = this.textSearch();
+    const list = text ? text.hits.map((h) => h.product) : this.products();
+    const scores = this.photo()?.scores;
+    if (!scores) return list;
+    // A photo: the products that look most like it, among those matching the words.
+    const byId = new Map(list.map((p) => [p.id, p]));
+    const candidates = new Map([...scores].filter(([id]) => byId.has(id)));
+    return closestProducts(candidates).map((id) => byId.get(id)!);
+  });
+  private readonly searchBar = viewChild(ProductSearch);
+  private readonly customForm = viewChild(CustomRequestForm);
+  /** Set once the address has been read, so the search is not written into it before. */
+  private addressRead = false;
+
+  readonly categoryCounts = computed(() => countBy(this.searched(), (p) => p.category));
   readonly filteredProducts = computed(() => {
     const cat = this.activeCategory();
-    return cat ? this.products().filter((p) => p.category === cat) : this.products();
+    return cat ? this.searched().filter((p) => p.category === cat) : this.searched();
   });
 
   // ---------- Universes (Anime, Marvel…) and their sub-categories ----------
@@ -127,7 +156,47 @@ export class Shop {
       }
       window.addEventListener('popstate', fromAddress);
       this.destroyRef.onDestroy(() => window.removeEventListener('popstate', fromAddress));
+
+      // A link like /?q=spiderman opens the shop with that search (handy on Instagram).
+      const q = new URLSearchParams(location.search).get('q')?.trim();
+      if (q) {
+        this.query.set(q.slice(0, 80));
+        this.scrollTo('products');
+      }
+      this.addressRead = true;
     });
+
+    // The words searched for are kept in the address, so a search can be shared or reloaded.
+    effect((onCleanup) => {
+      const q = this.query().trim();
+      if (!isPlatformBrowser(this.platformId) || !this.addressRead) return;
+      const timer = setTimeout(() => {
+        const url = new URL(location.href);
+        if (q) url.searchParams.set('q', q);
+        else url.searchParams.delete('q');
+        if (url.href !== location.href) history.replaceState(history.state, '', url);
+      }, 500);
+      onCleanup(() => clearTimeout(timer));
+    });
+  }
+
+  resultsLabel(n: number): string {
+    return n === 1 ? this.t('search.result') : this.i18n.count('search.results', n);
+  }
+
+  /** "Nothing matches …", with the words kept in their own reading order in Arabic. */
+  noMatchText(): string {
+    return this.t('search.none', { q: '\u2068' + this.query().trim() + '\u2069' });
+  }
+
+  clearSearch(): void {
+    this.searchBar()?.clear();
+  }
+
+  /** Opens the custom request form with the words searched for, and the photo if asked. */
+  askCustom(withPhoto: boolean): void {
+    this.customForm()?.prefill({ text: this.query(), photo: withPhoto ? this.photo()?.file : undefined });
+    this.scrollTo('custom');
   }
 
   catLabel(c: Category | ''): string {

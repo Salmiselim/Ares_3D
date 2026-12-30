@@ -45,11 +45,35 @@ export class CustomRequestForm {
   readonly error = signal('');
   readonly ref = signal('');
 
+  /** Photos already handed over by the shop's search, so a second click does not add them twice. */
+  private readonly prefilled = new WeakSet<Blob>();
+
   async onPhotosPicked(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    const room = MAX_REFERENCE_PHOTOS - this.photos().length - this.uploading();
-    const files = Array.from(input.files ?? []).slice(0, Math.max(0, room));
+    const files = Array.from(input.files ?? []);
     input.value = '';
+    await this.addPhotos(files);
+  }
+
+  /**
+   * Starts a request from the shop's search: the words typed become the description (unless
+   * one is already written) and the photo searched with becomes a reference photo.
+   */
+  prefill(start: { text?: string; photo?: Blob }): void {
+    if (this.state() === 'success') this.another();
+    const text = start.text?.trim();
+    if (text && !this.description.trim()) this.description = text;
+    const photo = start.photo;
+    if (photo && this.canUploadPhotos && !this.prefilled.has(photo)) {
+      this.prefilled.add(photo);
+      const file = photo instanceof File ? photo : new File([photo], 'photo.jpg', { type: photo.type || 'image/jpeg' });
+      void this.addPhotos([file]);
+    }
+  }
+
+  private async addPhotos(picked: File[]): Promise<void> {
+    const room = MAX_REFERENCE_PHOTOS - this.photos().length - this.uploading();
+    const files = picked.slice(0, Math.max(0, room));
     if (!files.length) return;
     this.error.set('');
     this.uploading.update((n) => n + files.length);

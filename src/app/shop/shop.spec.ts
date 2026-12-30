@@ -4,6 +4,8 @@ import { ProductService } from '../product.service';
 import { Product, STARTER_PRODUCTS } from '../products';
 import { PARTNERS } from '../partners';
 import { OrderRejectedError, OrderService } from '../order.service';
+import { By } from '@angular/platform-browser';
+import { CustomRequestForm } from './custom-request-form/custom-request-form';
 
 /** Stand-in for Supabase so the tests never touch the live database. */
 class FakeProductService {
@@ -177,6 +179,72 @@ describe('Shop', () => {
     fixture.detectChanges();
     expect(document.documentElement.dir).toBe('ltr');
     expect(el.querySelector('#products .product-price .cur')?.textContent?.trim()).toBe('DT');
+  });
+
+  it('filters the products as you type in the search bar', async () => {
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const box = el.querySelector('#products app-product-search input[type="search"]') as HTMLInputElement;
+    expect(box.placeholder).toContain('Search');
+
+    box.value = 'tabeltops'; // a typo, and a plural
+    box.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const names = [...el.querySelectorAll('#products .product-name')].map((n) => n.textContent?.trim());
+    expect(names).toEqual(['Tabletop Miniature']);
+    expect(el.querySelector('.search-summary')?.textContent).toContain('1 result');
+    // The category counts follow the search; categories without a result are dimmed.
+    const figurines = [...el.querySelectorAll('#products .chip')].find((c) => c.textContent?.includes('Figurines'));
+    expect(figurines?.querySelector('.chip-count')?.textContent).toBe('1');
+    expect(el.querySelector('#products .chip.dim')?.textContent).toContain('Katanas');
+
+    (el.querySelector('.search-summary .link-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('#products .product-card').length).toBe(4);
+  });
+
+  it('offers a custom request with the words searched for when nothing matches', async () => {
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    fixture.componentInstance.query.set('a unicorn lamp');
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('#products .product-card').length).toBe(0);
+    expect(el.querySelector('.search-empty')?.textContent).toContain('Nothing matches');
+
+    (el.querySelector('.search-empty .btn') as HTMLButtonElement).click();
+    const form = fixture.debugElement.query(By.directive(CustomRequestForm)).componentInstance as CustomRequestForm;
+    expect(form.description).toBe('a unicorn lamp');
+  });
+
+  it('shows the products that look most like a photo first', async () => {
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    const shop = fixture.componentInstance;
+    const scores = new Map([['phone-stand', -0.2], ['miniature', 0.9], ['custom-figurine', 0.85], ['keychain', 0.1]]);
+    shop.photo.set({ file: new Blob(['x'], { type: 'image/png' }), url: 'blob:photo', scores });
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const names = [...el.querySelectorAll('#products .product-name')].map((n) => n.textContent?.trim());
+    expect(names).toEqual(['Tabletop Miniature', 'Custom Figurine', 'Custom Keychain', 'Phone Stand']);
+    expect(el.querySelector('.search-cta')?.textContent).toContain('3D-print it from your photo');
+
+    // Words narrow a photo search down.
+    shop.query.set('figurine');
+    fixture.detectChanges();
+    const narrowed = [...el.querySelectorAll('#products .product-name')].map((n) => n.textContent?.trim());
+    expect(narrowed).toEqual(['Tabletop Miniature', 'Custom Figurine']);
+  });
+
+  it('counts search results with the right plural form in each language', () => {
+    const shop = TestBed.createComponent(Shop).componentInstance;
+    shop.i18n.set('ar');
+    expect([1, 2, 5, 12, 100].map((n) => shop.resultsLabel(n))).toEqual(['نتيجة واحدة', 'نتيجتان', '5 نتائج', '12 نتيجةً', '100 نتيجة']);
+    shop.i18n.set('fr');
+    expect([1, 3].map((n) => shop.resultsLabel(n))).toEqual(['1 résultat', '3 résultats']);
+    shop.i18n.set('en');
   });
 
   it('counts items with the right plural form in each language', async () => {

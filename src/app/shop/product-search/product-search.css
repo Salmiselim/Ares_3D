@@ -1,0 +1,135 @@
+/* ---------- Search bar above the products ---------- */
+:host { display: block; max-width: 720px; margin: -20px auto 24px; }
+
+.search { position: relative; }
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 58px;
+  padding-inline: 20px 8px;
+  border: 1.5px solid var(--ares-line);
+  border-radius: 999px;
+  background: var(--ares-surface);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+.bar:hover { border-color: color-mix(in srgb, var(--ares-teal) 45%, var(--ares-line)); }
+.bar:focus-within {
+  border-color: var(--ares-teal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ares-teal) 16%, transparent), var(--shadow-md);
+}
+
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.glass { flex: none; width: 21px; height: 21px; color: var(--ares-ink-soft); transition: color 0.18s var(--ease); }
+.bar:focus-within .glass { color: var(--ares-teal); }
+
+input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis; /* a long hint on a narrow phone ends in … */
+  height: 54px;
+  padding: 0 10px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ares-ink);
+  font: inherit;
+  font-size: 1rem; /* 16px: phones do not zoom in when it is tapped */
+}
+input[type='search']::placeholder { color: var(--ares-ink-soft); opacity: 0.85; text-overflow: ellipsis; }
+/* The browser's own clear button: this bar has its own. */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+
+.icon-btn {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--ares-ink-soft);
+  cursor: pointer;
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.icon-btn svg { width: 21px; height: 21px; }
+.icon-btn:hover { background: var(--ares-teal-soft); color: var(--ares-teal-dark); }
+.photo-btn { color: var(--ares-teal); }
+.photo-btn:focus-within { outline: 2px solid var(--ares-teal); outline-offset: 2px; }
+/* The file picker itself stays invisible: the icon opens it. */
+.photo-btn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+/* The photo being searched with, shown small at the start of the bar. */
+.photo-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-start: 8px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--ares-teal-soft);
+}
+.photo-chip img { display: block; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.photo-chip button {
+  display: inline-grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  color: var(--ares-teal-dark);
+  transition: background 0.18s var(--ease), color 0.18s var(--ease);
+}
+.photo-chip button svg { width: 15px; height: 15px; stroke-width: 2.4; }
+.photo-chip button:hover { background: var(--ares-teal); color: white; }
+
+/* Shown while a photo is dragged over the bar. */
+.drop-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 24px;
+  border: 2px dashed var(--ares-teal);
+  border-radius: 999px;
+  background: var(--ares-teal-soft);
+  color: var(--ares-teal-dark);
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s var(--ease);
+}
+.dragging .drop-hint { opacity: 1; }
+
+/* Progress and results of a photo search, under the bar. */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  color: var(--ares-ink-soft);
+  font-size: 0.88rem;
+  text-align: center;
+}
+.status strong { color: var(--ares-teal-dark); }
+.status.error { color: var(--ares-error-ink); }
+.status button { font-weight: 700; color: var(--ares-teal); text-decoration: underline; }
+.track { width: 110px; height: 6px; overflow: hidden; border-radius: 99px; background: var(--ares-teal-soft); }
+.track span {
+  display: block; height: 100%; border-radius: inherit;
+  background: linear-gradient(90deg, var(--ares-teal), var(--ares-orange));
+  transition: width 0.25s var(--ease);
+}
+:host-context([dir='rtl']) .track span { background: linear-gradient(-90deg, var(--ares-teal), var(--ares-orange)); }
+.private { display: inline-flex; align-items: center; gap: 5px; }
+.private svg { width: 14px; height: 14px; }
+
+@media (max-width: 720px) {
+  :host { margin: -24px auto 20px; }
+  .bar { min-height: 52px; padding-inline: 16px 4px; }
+  input[type='search'] { height: 48px; padding: 0 8px; }
+  .photo-chip img { width: 32px; height: 32px; }
+}

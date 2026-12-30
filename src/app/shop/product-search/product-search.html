@@ -1,0 +1,75 @@
+<div class="search" [class.dragging]="dragging()"
+     (dragenter)="onDragOver($event)" (dragover)="onDragOver($event)"
+     (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+  <form class="bar" role="search" (submit)="$event.preventDefault(); done()">
+    <svg class="glass" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.6-4.6"/></svg>
+
+    @if (photo(); as p) {
+      <span class="photo-chip">
+        <img [src]="p.url" alt="" />
+        <button type="button" (click)="clearPhoto()" [attr.aria-label]="t('search.removePhoto')" [title]="t('search.removePhoto')">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+        </button>
+      </span>
+    }
+
+    <input #box type="search" name="q" [value]="query()" (input)="query.set(box.value)"
+           (keydown.escape)="clear()" (paste)="onPaste($event)"
+           [placeholder]="photo() ? t('search.placeholderPhoto') : t('search.placeholder')"
+           [attr.aria-label]="t('search.label')"
+           enterkeyhint="search" autocomplete="off" spellcheck="false" maxlength="80" />
+
+    @if (query() || photo()) {
+      <button type="button" class="icon-btn" (click)="clear()" [attr.aria-label]="t('search.clear')" [title]="t('search.clear')">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>
+      </button>
+    }
+
+    <!-- Search with a photo: a picture with a small magnifying glass. -->
+    <label class="icon-btn photo-btn" [title]="t('search.photo')">
+      <input type="file" accept="image/*" (change)="onPick($event)" [attr.aria-label]="t('search.photo')" />
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20.5 11V7a3 3 0 0 0-3-3h-11a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h5"/>
+        <circle cx="8.6" cy="9.1" r="1.6"/>
+        <path d="m3.8 16.6 4.3-4.1 3.4 3.1"/>
+        <circle cx="17.2" cy="16.2" r="3.2"/>
+        <path d="m19.6 18.6 2 2"/>
+      </svg>
+    </label>
+  </form>
+
+  <div class="drop-hint" aria-hidden="true">{{ t('search.drop') }}</div>
+
+  @switch (status()) {
+    @case ('model') {
+      <p class="status" role="status">
+        <span class="track"><span [style.width.%]="percent()"></span></span>
+        {{ t('search.photoModel', { n: percent() }) }}
+      </p>
+    }
+    @case ('compare') {
+      <p class="status" role="status">
+        <span class="track"><span [style.width.%]="percent()"></span></span>
+        {{ t('search.photoCompare', { n: percent() }) }}
+      </p>
+    }
+    @case ('ready') {
+      <p class="status ready" role="status">
+        <strong>{{ t('search.photoReady') }}</strong>
+        <span class="private">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
+          {{ t('search.photoPrivate') }}
+        </span>
+      </p>
+    }
+    @case ('failed') {
+      <p class="status error" role="alert">
+        {{ t('search.photoFailed') }}
+        <button type="button" (click)="retry()">{{ t('products.retry') }}</button>
+      </p>
+    }
+    @case ('bad') {
+      <p class="status error" role="alert">{{ t('search.photoBad') }}</p>
+    }
+  }
+</div>

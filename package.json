@@ -22,6 +22,10 @@
     "@angular/ssr": "^21.2.8",
     "@emailjs/browser": "^4.4.1",
     "@supabase/supabase-js": "^2.121.0",
+    "@tensorflow/tfjs-backend-cpu": "4.22.0",
+    "@tensorflow/tfjs-backend-webgl": "4.22.0",
+    "@tensorflow/tfjs-converter": "4.22.0",
+    "@tensorflow/tfjs-core": "4.22.0",
     "express": "^5.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"

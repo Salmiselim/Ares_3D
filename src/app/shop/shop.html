@@ -148,14 +148,25 @@
     <p>{{ t('products.sub') }}</p>
   </div>
 
+  <!-- Type to filter the products, or search with a photo. -->
+  <app-product-search [products]="products()" [(query)]="query" [(photo)]="photo" />
+
   <div class="category-chips" role="group" [attr.aria-label]="t('products.filter')">
     <button type="button" class="chip" [class.active]="!activeCategory()" (click)="activeCategory.set('')">{{ t('cat.all') }}</button>
     @for (c of categories; track c) {
-      <button type="button" class="chip" [class.active]="activeCategory() === c" (click)="setCategory(c)">
+      <button type="button" class="chip" [class.active]="activeCategory() === c" [class.dim]="searching() && !categoryCounts()[c]" (click)="setCategory(c)">
         {{ catLabel(c) }} <span class="chip-count">{{ categoryCounts()[c] || 0 }}</span>
       </button>
     }
   </div>
+
+  @if (query().trim() && !photo() && loadState() === 'ready' && filteredProducts().length) {
+    <p class="search-summary" role="status">
+      <strong>{{ resultsLabel(filteredProducts().length) }}</strong>
+      @if (!exactMatch()) { <span>· {{ t('search.closest') }}</span> }
+      <button type="button" class="link-btn" (click)="clearSearch()">{{ t('search.clear') }}</button>
+    </p>
+  }
 
   @switch (loadState()) {
     @case ('loading') {
@@ -176,6 +187,23 @@
         <div class="product-grid">
           @for (p of filteredProducts(); track p.id) {
             <ng-container *ngTemplateOutlet="card; context: { $implicit: p }" />
+          }
+        </div>
+        @if (photo()?.scores) {
+          <!-- After a photo search: have exactly that made, with the photo as the reference. -->
+          <div class="search-cta">
+            <img [src]="photo()!.url" alt="" />
+            <p>{{ t('search.photoCustom') }}</p>
+            <button type="button" class="btn btn-primary btn-sm" (click)="askCustom(true)">{{ t('search.photoCustomButton') }}</button>
+          </div>
+        }
+      } @else if (searching()) {
+        <div class="search-cta search-empty">
+          @if (activeCategory() && searched().length) {
+            <p>{{ t('search.noneCat', { cat: catLabel(activeCategory()) }) }}</p>
+          } @else {
+            <p><strong>{{ noMatchText() }}</strong> {{ t('search.custom') }}</p>
+            <button type="button" class="btn btn-primary btn-sm" (click)="askCustom(false)">{{ t('search.customButton') }}</button>
           }
         </div>
       } @else if (activeCategory(); as c) {

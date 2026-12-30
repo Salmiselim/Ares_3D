@@ -86,6 +86,21 @@ short fade, and remembers the choice. Choosing the same mode as the device
 goes back to automatic. The dark colours are in `src/styles.css` under
 `:root[data-theme='dark']`.
 
+**Search:** the bar above the category buttons filters the products as you
+type. It reads names, categories, universes, colours and descriptions in
+English, French and Arabic (*mask*, *masque* and *قناع* all find the masks),
+ignores accents and forgives small typos. Press **/** to jump to it. The
+search is kept in the page address, so a link like `https://<your site>/?q=spiderman`
+opens the shop already searched (handy for Instagram).
+
+**Search by photo:** the picture button at the end of the bar (or dropping or
+pasting a picture on it) shows the products that look most like the photo.
+It all happens in the visitor's browser: the photo is never uploaded. The
+first photo search downloads a free image-recognition model from Google
+(about 14 MB, then kept by the browser); visitors who never use it download
+nothing. Under the results, **Use my photo for a custom order** puts the
+photo into the custom-idea form.
+
 **Best sellers are automatic:** the 3 products with the most orders
 (cancelled orders don't count) get the ★ Best seller tag and appear in the
 Best sellers section at the top of the shop. To show more or fewer, change
@@ -242,6 +257,9 @@ Rebuild only when you change the code.
 | `vercel.json`                   | Vercel build settings                     |
 | `src/styles.css`                | Brand colours (light + dark), fonts, buttons |
 | `src/app/theme.ts`              | Light / dark mode switch                  |
+| `src/app/search.ts`             | Text search (languages, typos, synonyms)  |
+| `src/app/photo-search.ts`       | Search by photo                           |
+| `src/app/shop/product-search/`  | The search bar                            |
 | `public/logo.jpg`               | Your logo                                 |
 
 ---

@@ -78,6 +78,30 @@ const EN = {
   'products.retry': 'Try again',
   'products.none': 'New products are coming soon — follow us on Instagram.',
 
+  // Search bar above the products
+  'search.label': 'Search the shop',
+  'search.placeholder': 'Search figurines, masks, katanas…',
+  'search.placeholderPhoto': 'Add a word to narrow it down…',
+  'search.clear': 'Clear the search',
+  'search.photo': 'Search with a photo',
+  'search.removePhoto': 'Remove the photo',
+  'search.drop': 'Drop your photo to find similar pieces',
+  'search.result': '1 result',
+  'search.results': '{n} results',
+  'search.closest': 'No exact match — here are the closest',
+  'search.none': 'Nothing matches “{q}” yet.',
+  'search.noneCat': 'Nothing in {cat} matches your search — try “All”.',
+  'search.custom': 'We print to order: tell us what you want and we’ll make it.',
+  'search.customButton': 'Ask for a custom piece',
+  'search.photoModel': 'Getting photo search ready… {n}%',
+  'search.photoCompare': 'Comparing your photo with our pieces… {n}%',
+  'search.photoReady': 'Closest to your photo',
+  'search.photoPrivate': 'Your photo stays on your device.',
+  'search.photoFailed': "Photo search couldn't start. Check your connection and try again.",
+  'search.photoBad': "We couldn't open this photo. Try a JPG or PNG.",
+  'search.photoCustom': 'Want exactly this? We can 3D-print it from your photo.',
+  'search.photoCustomButton': 'Use my photo for a custom order',
+
   // Product card
   'card.soldOut': 'Sold out',
   'card.sale': 'Sale',
@@ -225,6 +249,29 @@ const FR: Record<TKey, string> = {
   'products.retry': 'Réessayer',
   'products.none': 'De nouveaux produits arrivent bientôt — suivez-nous sur Instagram.',
 
+  'search.label': 'Rechercher dans la boutique',
+  'search.placeholder': 'Rechercher figurines, masques, katanas…',
+  'search.placeholderPhoto': 'Ajoutez un mot pour affiner…',
+  'search.clear': 'Effacer la recherche',
+  'search.photo': 'Rechercher avec une photo',
+  'search.removePhoto': 'Retirer la photo',
+  'search.drop': 'Déposez votre photo pour trouver des pièces similaires',
+  'search.result': '1 résultat',
+  'search.results': '{n} résultats',
+  'search.closest': 'Pas de résultat exact — voici les plus proches',
+  'search.none': 'Rien ne correspond à « {q} » pour l’instant.',
+  'search.noneCat': 'Rien dans {cat} ne correspond à votre recherche — essayez « Tout ».',
+  'search.custom': 'On imprime sur commande : dites-nous ce que vous voulez, on le fabrique.',
+  'search.customButton': 'Demander une pièce sur mesure',
+  'search.photoModel': 'Préparation de la recherche par photo… {n} %',
+  'search.photoCompare': 'Comparaison avec nos pièces… {n} %',
+  'search.photoReady': 'Les plus proches de votre photo',
+  'search.photoPrivate': 'Votre photo reste sur votre appareil.',
+  'search.photoFailed': "La recherche par photo n'a pas pu démarrer. Vérifiez votre connexion et réessayez.",
+  'search.photoBad': "Impossible d'ouvrir cette photo. Essayez un JPG ou un PNG.",
+  'search.photoCustom': 'Vous voulez exactement ça ? On peut l’imprimer en 3D d’après votre photo.',
+  'search.photoCustomButton': 'Utiliser ma photo pour une demande sur mesure',
+
   'card.soldOut': 'Épuisé',
   'card.sale': 'Promo',
   'card.bestSeller': 'Meilleure vente',
@@ -365,6 +412,29 @@ const AR: Record<TKey, string> = {
   'products.retry': 'أعد المحاولة',
   'products.none': 'منتجات جديدة قادمة قريبًا — تابعنا على إنستغرام.',
 
+  'search.label': 'ابحث في المتجر',
+  'search.placeholder': 'ابحث عن مجسّمات، أقنعة، كاتانا…',
+  'search.placeholderPhoto': 'أضف كلمة لتضييق النتائج…',
+  'search.clear': 'امسح البحث',
+  'search.photo': 'ابحث بصورة',
+  'search.removePhoto': 'أزل الصورة',
+  'search.drop': 'أفلت صورتك هنا لتجد قطعًا مشابهة',
+  'search.result': 'نتيجة واحدة',
+  'search.results': 'نتيجتان|{n} نتائج|{n} نتيجةً|{n} نتيجة', // 2 | 3–10 | 11–99 | 100 and more
+  'search.closest': 'لا توجد نتيجة مطابقة تمامًا — إليك الأقرب',
+  'search.none': 'لا شيء يطابق «{q}» حاليًا.',
+  'search.noneCat': 'لا شيء في {cat} يطابق بحثك — جرّب «الكل».',
+  'search.custom': 'نطبع حسب الطلب: أخبرنا بما تريد وسنصنعه لك.',
+  'search.customButton': 'اطلب قطعة خاصة',
+  'search.photoModel': 'جارٍ تجهيز البحث بالصورة… {n}٪',
+  'search.photoCompare': 'جارٍ مقارنة صورتك بقطعنا… {n}٪',
+  'search.photoReady': 'الأقرب إلى صورتك',
+  'search.photoPrivate': 'صورتك تبقى على جهازك.',
+  'search.photoFailed': 'تعذّر تشغيل البحث بالصورة. تحقّق من اتصالك وأعد المحاولة.',
+  'search.photoBad': 'تعذّر فتح هذه الصورة. جرّب صورة JPG أو PNG.',
+  'search.photoCustom': 'تريد هذا بالضبط؟ يمكننا طباعته بتقنية ثلاثية الأبعاد انطلاقًا من صورتك.',
+  'search.photoCustomButton': 'استخدم صورتي لطلب خاص',
+
   'card.soldOut': 'نفدت الكمية',
   'card.sale': 'تخفيض',
   'card.bestSeller': 'الأكثر مبيعًا',
@@ -453,6 +523,9 @@ const AR: Record<TKey, string> = {
 };
 
 const DICTS: Record<Lang, Record<TKey, string>> = { en: EN, fr: FR, ar: AR };
+
+/** A text in every language: the search uses it, so "Porte-clés" finds keychains on the English page too. */
+export const allTranslations = (key: TKey): string[] => LANGS.map((lang) => DICTS[lang][key]);
 const STORAGE_KEY = 'ares-lang';
 
 /** Database error messages (always English) mapped to their translation. */

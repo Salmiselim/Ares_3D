@@ -60,9 +60,16 @@
   .partner-logo { --scale: 0.78; }
 }
 
-/* Visitors who asked for less motion get a still, centred row. */
+/* Visitors who asked their device for less motion (Reduce Motion on a phone, animations turned
+   off on a computer) get the same single row, standing still: they swipe or scroll it sideways.
+   The padding lets the first and last logos sit clear of the faded ends. */
 @media (prefers-reduced-motion: reduce) {
-  .marquee { -webkit-mask-image: none; mask-image: none; }
-  .marquee-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; row-gap: 24px; }
+  .marquee {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ares-teal) transparent; /* visible, as a computer cannot swipe */
+  }
+  .marquee-track { animation: none; padding-inline: 12%; }
   .partner[aria-hidden='true'] { display: none; }
 }
