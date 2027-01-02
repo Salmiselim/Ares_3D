@@ -1,0 +1,50 @@
+/* Admin — Universes. The list, drawer and buttons come from admin-shared.css. */
+
+/* Card pictures are tall, like the cards on the shop. */
+.thumb-card { height: auto; aspect-ratio: 4 / 5; }
+
+.setup-note { max-width: 640px; }
+.setup-note h2 { margin: 0 0 8px; }
+.setup-note p { line-height: 1.55; }
+
+.uni-pictures { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: start; }
+.uni-picture { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.uni-picture-title { font-size: 0.82rem; font-weight: 600; }
+.uni-picture-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.uni-picture-actions label { cursor: pointer; }
+
+.uni-preview {
+  position: relative; display: grid; place-items: center; width: 100%; padding: 10px; overflow: hidden;
+  border: 1.5px dashed var(--ares-line); border-radius: var(--radius-md);
+  background: var(--ares-teal-soft); color: var(--ares-teal-dark);
+  font: inherit; font-size: 0.82rem; font-weight: 600; text-align: center; cursor: pointer;
+}
+.uni-preview:hover { border-color: var(--ares-teal); }
+.uni-preview:has(img) { border-style: solid; cursor: zoom-in; }
+.uni-preview small { display: block; margin-top: 4px; font-weight: 400; color: var(--ares-ink-soft); font-size: 0.72rem; }
+.uni-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.uni-preview-card { aspect-ratio: 4 / 5; }
+.uni-preview-banner { aspect-ratio: 16 / 5; }
+
+/* The name on the card, as on the shop. */
+.uni-preview-card:has(img)::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10, 25, 25, 0.78) 0%, rgba(10, 25, 25, 0.1) 55%, transparent 100%);
+}
+.uni-preview-name {
+  position: absolute; inset-inline: 10px; bottom: 8px; z-index: 1; text-align: start; color: white;
+  font-family: 'Bebas Neue', 'Cairo', sans-serif; font-size: 1.35rem; font-weight: 400; letter-spacing: 0.03em; line-height: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* No banner yet: the card picture stands in, faded. */
+.uni-preview img.is-fallback { opacity: 0.35; filter: grayscale(0.4); }
+.uni-fallback {
+  position: relative; padding: 4px 10px; border-radius: 999px;
+  background: var(--ares-surface); color: var(--ares-ink); font-size: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .uni-pictures { grid-template-columns: 1fr; }
+  .uni-preview-card { max-width: 170px; }
+}

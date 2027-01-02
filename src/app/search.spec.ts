@@ -1,5 +1,6 @@
 import { Product, emptyProduct } from './products';
 import { buildSearchIndex, editDistance, normalize, queryWords, searchProducts } from './search';
+import { DEFAULT_UNIVERSES, Universe } from './universes';
 
 const product = (p: Partial<Product>): Product => ({ ...emptyProduct(), ...p });
 
@@ -68,6 +69,16 @@ describe('shop search', () => {
     expect(result?.exact).toBe(false);
     expect(result?.hits.map((h) => h.product.id)).toEqual(['spidey']);
     expect(searchProducts(index, 'unicorn')).toEqual({ hits: [], exact: true });
+  });
+
+  it('finds products by the name of a universe added in the admin, in its languages', () => {
+    const hp: Universe = { id: 'harry-potter', name: 'Harry Potter', nameFr: '', nameAr: 'هاري بوتر', image: '', banner: '', sortOrder: 50, isVisible: true };
+    const list = [product({ id: 'wand', name: 'Elder Wand', category: 'props', universe: 'harry-potter' }), ...CATALOGUE];
+    const idx = buildSearchIndex(list, [...DEFAULT_UNIVERSES, hp]);
+    expect(searchProducts(idx, 'harry potter')?.hits.map((h) => h.product.id)).toEqual(['wand']);
+    expect(searchProducts(idx, 'هاري')?.hits.map((h) => h.product.id)).toEqual(['wand']);
+    // A universe that is gone (or hidden) is not searched.
+    expect(searchProducts(buildSearchIndex(list), 'harry potter')?.hits.map((h) => h.product.id)).not.toContain('wand');
   });
 
   it('searches colours, numbers and descriptions too', () => {

@@ -32,7 +32,7 @@ spartan helmet placeholder is shown instead.
 ## 3 · Admin panel — orders & products (~5 minutes, one time)
 
 Go to **`/admin`** on the site (for example
-`https://your-site.vercel.app/admin`). It has two tabs:
+`https://your-site.vercel.app/admin`). It has four tabs:
 
 - **Orders**: every order from the shop, newest first. Move each order
   through *New → Confirmed → Printing → Shipped → Delivered* (or
@@ -48,15 +48,28 @@ Go to **`/admin`** on the site (for example
 - **Products**: add, edit, hide or delete products, upload photos, set
   sale prices, colours and specs, mark items **sold out**, and change their
   order. You can also see how many orders each product has.
+- **Universes**: the worlds in **Shop by universe** on the home page. Add one
+  with its name (and its French and Arabic names, if different), a **card**
+  picture and, if you like, a wide **banner** for the top of its page (without
+  one, the card picture is used). Tap a picture to zoom and move it. You can
+  also hide, reorder or delete universes; deleting one keeps its products in
+  the shop, just without a universe. Each universe has its own link, shown in
+  the list (e.g. `https://<your site>/#marvel`), handy for Instagram.
 
 **Categories and universes:** every product has one of the fixed
-**categories** (Figurines, Katanas, Keychains, Masks, Props) and can belong to a
-**universe** (Anime, Marvel, Disney, Samurai). Pick both in the product editor.
-The home page has a **Shop by universe** section: open a universe (e.g.
-Anime) to see its products grouped by category (Anime · Keychains, Anime ·
-Figurines…). To add a category or universe, add it in
+**categories** (Figurines, Katanas, Keychains, Masks, Props) and can belong to
+one of your **universes** (Anime, Marvel… added in the **Universes** tab). Pick
+both in the product editor. The home page has a **Shop by universe** section:
+open a universe (e.g. Anime) to see its products grouped by category (Anime ·
+Keychains, Anime · Figurines…). To add a category, add it in
 `src/app/products.ts`, in `src/app/i18n.ts` (its English, French and Arabic name)
-and in the `CATEGORIES & UNIVERSES` part of `supabase/setup.sql`.
+and in the `CATEGORIES` part of `supabase/setup.sql`.
+
+**Product list:** the shop shows the first 12 products, then a **See more**
+button adds 12 more each time (a new search or category starts again from 12).
+On phones the products sit 3 to a row, with a shorter card (photo, name,
+price); tapping a card opens the order form. The number is `PRODUCTS_PER_PAGE`
+in `src/app/shop/shop.ts`.
 
 **English / French / Arabic:** visitors switch language with the **EN | FR | ع**
 button at the top. The choice is remembered, and French or Arabic browsers open
@@ -243,16 +256,19 @@ Rebuild only when you change the code.
 
 | File                            | What it controls                          |
 | ------------------------------- | ----------------------------------------- |
-| `/admin` page                   | Orders, products, photos, stock           |
+| `/admin` page                   | Orders, requests, products, universes     |
 | `supabase/setup.sql`            | Database, security rules, auto best sellers|
 | `src/app/supabase.config.ts`    | Supabase keys + admin email               |
 | `src/app/email.config.ts`       | EmailJS keys                              |
 | `src/app/shop/`                 | Shop page layout and styling              |
-| `src/app/admin/`                | Admin page (orders, requests, products)   |
+| `src/app/admin/`                | Admin page (orders, requests, products, universes) |
+| `src/app/admin/photo-framer/`   | The zoom-and-move window for photos       |
 | `src/app/order.service.ts`      | Saving and loading orders                 |
 | `src/app/custom-request.service.ts` | Saving and loading custom requests    |
 | `src/app/shop/custom-request-form/` | The “Have a custom idea?” form        |
-| `src/app/products.ts`           | Product fields, categories, universes     |
+| `src/app/products.ts`           | Product fields and categories             |
+| `src/app/universes.ts`          | Universe fields and the first four        |
+| `src/app/universe.service.ts`   | Saving and loading universes              |
 | `src/app/i18n.ts`               | All shop text in English, French, Arabic  |
 | `vercel.json`                   | Vercel build settings                     |
 | `src/styles.css`                | Brand colours (light + dark), fonts, buttons |

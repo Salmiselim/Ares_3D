@@ -10,10 +10,6 @@
 export const CATEGORIES = ['figurines', 'katanas', 'keychains', 'masks', 'props'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-/** The universes shown in "Shop by universe". Labels are in i18n.ts (uni.<id>). */
-export const UNIVERSES = ['anime', 'marvel', 'disney', 'samurai'] as const;
-export type Universe = (typeof UNIVERSES)[number];
-
 export interface Product {
   id: string;
   name: string;
@@ -22,7 +18,7 @@ export interface Product {
   description: string;        // short text on the card
   details: string;            // longer text in the order window
   category: Category | '';    // one of CATEGORIES ('' = none yet)
-  universe: Universe | '';    // one of UNIVERSES ('' = none)
+  universe: string;           // id of a universe in "Shop by universe" ('' = none), see universes.ts
   badge: string;              // optional ribbon like "New"
   images: string[];           // photo URLs; the first one is the cover
   colors: string[];           // colours the customer can choose from

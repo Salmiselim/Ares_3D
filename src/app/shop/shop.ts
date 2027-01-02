@@ -1,8 +1,10 @@
-import { Component, DestroyRef, signal, computed, effect, PLATFORM_ID, inject, afterNextRender, viewChild } from '@angular/core';
+import { Component, DestroyRef, signal, computed, effect, linkedSignal, PLATFORM_ID, inject, afterNextRender, viewChild } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { CATEGORIES, CURRENCY, Category, Product, UNIVERSES, Universe, isOnSale } from '../products';
+import { CATEGORIES, CURRENCY, Category, Product, isOnSale } from '../products';
+import { DEFAULT_UNIVERSES, Universe, universeBanner, universeName } from '../universes';
+import { UniverseService } from '../universe.service';
 import { I18n, LANGS, LANG_LABELS, TKey } from '../i18n';
 import { ThemeService } from '../theme';
 import { ProductService } from '../product.service';
@@ -14,6 +16,9 @@ import { PartnersBanner } from './partners-banner/partners-banner';
 import { PhotoQuery, ProductSearch } from './product-search/product-search';
 import { buildSearchIndex, searchProducts } from '../search';
 import { closestProducts } from '../photo-vectors';
+
+/** How many products "Our products" shows at first, and how many more each "See more" adds (fills rows of 2, 3 or 4). */
+export const PRODUCTS_PER_PAGE = 12;
 
 type SendState = 'idle' | 'sending' | 'success' | 'error';
 type LoadState = 'loading' | 'ready' | 'error';
@@ -28,6 +33,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 export class Shop {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly productService = inject(ProductService);
+  private readonly universeService = inject(UniverseService);
   private readonly orderService = inject(OrderService);
   private readonly destroyRef = inject(DestroyRef);
   readonly i18n = inject(I18n);
@@ -56,7 +62,7 @@ export class Shop {
   // ---------- Search (the bar above the products) ----------
   readonly query = signal('');
   readonly photo = signal<PhotoQuery | null>(null);
-  private readonly searchIndex = computed(() => buildSearchIndex(this.products()));
+  private readonly searchIndex = computed(() => buildSearchIndex(this.products(), this.universes()));
   private readonly textSearch = computed(() => searchProducts(this.searchIndex(), this.query()));
   /** True while words or a photo are searched for. */
   readonly searching = computed(() => !!this.textSearch() || !!this.photo());
@@ -84,15 +90,26 @@ export class Shop {
     return cat ? this.searched().filter((p) => p.category === cat) : this.searched();
   });
 
+  /** How many of them are shown: a first batch, then more with "See more" (back to one batch when the filters change). */
+  readonly shownCount = linkedSignal(() => {
+    this.activeCategory();
+    this.query();
+    this.photo();
+    return PRODUCTS_PER_PAGE;
+  });
+  readonly shownProducts = computed(() => this.filteredProducts().slice(0, this.shownCount()));
+  readonly moreCount = computed(() => Math.max(0, this.filteredProducts().length - this.shownCount()));
+
   // ---------- Universes (Anime, Marvel…) and their sub-categories ----------
-  readonly activeUniverse = signal<Universe | ''>('');
+  /** The universes, as the admin set them up (the first four until the list has loaded). */
+  readonly universes = signal<Universe[]>(DEFAULT_UNIVERSES.map((u) => ({ ...u })));
+  /** Id of the open universe ('' = the universe cards are shown). */
+  readonly activeUniverse = signal('');
+  readonly activeInfo = computed(() => this.universes().find((u) => u.id === this.activeUniverse()) ?? null);
   readonly universeCategory = signal<Category | ''>('');
 
   readonly universeTiles = computed(() =>
-    UNIVERSES.map((id) => {
-      const items = this.products().filter((p) => p.universe === id);
-      return { id, count: items.length, cover: universeImage(id) };
-    }),
+    this.universes().map((u) => ({ u, count: this.products().filter((p) => p.universe === u.id).length })),
   );
   /** Products of the open universe. */
   private readonly universeProducts = computed(() =>
@@ -142,18 +159,14 @@ export class Shop {
       // An opened universe is part of the address (e.g. /#anime), so the phone's
       // Back button closes it, and a link like /#marvel opens it directly.
       const fromAddress = () => {
-        const u = universeFromHash(location.hash);
+        const u = this.universeFromHash(location.hash);
         if (u === this.activeUniverse()) return;
         this.activeUniverse.set(u);
         this.universeCategory.set('');
         // Back to the plain address → show the universes again; a menu link (#products…) scrolls on its own.
         if (u || !location.hash) this.scrollTo('universes');
       };
-      const initial = universeFromHash(location.hash);
-      if (initial) {
-        this.activeUniverse.set(initial);
-        this.scrollTo('universes');
-      }
+      this.openUniverseFromAddress();
       window.addEventListener('popstate', fromAddress);
       this.destroyRef.onDestroy(() => window.removeEventListener('popstate', fromAddress));
 
@@ -203,18 +216,24 @@ export class Shop {
     return this.t(c ? (`cat.${c}` as TKey) : 'cat.other');
   }
 
-  readonly universeImage = universeImage;
   readonly universeBanner = universeBanner;
 
-  uniLabel(u: Universe | ''): string {
-    return this.t(u ? (`uni.${u}` as TKey) : 'uni.other');
+  /** A universe's name in the shop's language. */
+  uniName(u: Universe): string {
+    return universeName(u, this.i18n.lang());
+  }
+
+  /** The name of the universe with this id ('' when there is none, or it is hidden). */
+  uniLabel(id: string): string {
+    const u = id ? this.universes().find((x) => x.id === id) : undefined;
+    return u ? this.uniName(u) : '';
   }
 
   countLabel(n: number): string {
     return n === 1 ? this.t('uni.item') : this.i18n.count('uni.items', n);
   }
 
-  openUniverse(u: Universe): void {
+  openUniverse(u: string): void {
     if (isPlatformBrowser(this.platformId) && location.hash !== '#' + u) {
       history.pushState({ universe: u }, '', '#' + u);
     }
@@ -224,7 +243,7 @@ export class Shop {
   }
 
   closeUniverse(): void {
-    if (isPlatformBrowser(this.platformId) && universeFromHash(location.hash)) {
+    if (isPlatformBrowser(this.platformId) && this.universeFromHash(location.hash)) {
       if (history.state?.universe) {
         history.back(); // returns to the page before, like the phone's Back button
       } else {
@@ -241,6 +260,11 @@ export class Shop {
 
   async loadProducts(): Promise<void> {
     this.loadState.set('loading');
+    // The universes load alongside; if they can't, the first four stay.
+    const universes = this.universeService.list().catch((err) => {
+      console.warn('Could not load the universes, showing the first four:', err?.message ?? err);
+      return null;
+    });
     try {
       this.products.set(await this.productService.list());
       this.loadState.set('ready');
@@ -248,6 +272,41 @@ export class Shop {
       console.error('Could not load products:', err);
       this.loadState.set('error');
     }
+    const list = await universes;
+    if (list) {
+      this.universes.set(list);
+      // A link to a universe that was not in the first four (e.g. /#harry-potter) opens now.
+      if (isPlatformBrowser(this.platformId) && !this.activeUniverse()) this.openUniverseFromAddress();
+    }
+  }
+
+  /** "#anime" → 'anime' when there is such a universe; anything else (like #products) → ''. */
+  private universeFromHash(hash: string): string {
+    let id = hash.replace(/^#/, '');
+    try {
+      id = decodeURIComponent(id);
+    } catch {}
+    return this.universes().some((u) => u.id === id) ? id : '';
+  }
+
+  /** Opens the universe named in the address, if any. */
+  private openUniverseFromAddress(): void {
+    const initial = this.universeFromHash(location.hash);
+    if (!initial) return;
+    this.activeUniverse.set(initial);
+    this.universeCategory.set('');
+    this.scrollTo('universes');
+  }
+
+  /** Shows the next products; keyboard and screen-reader users carry on from the first new one. */
+  showMore(): void {
+    const from = this.shownCount();
+    this.shownCount.set(from + PRODUCTS_PER_PAGE);
+    if (!isPlatformBrowser(this.platformId)) return;
+    setTimeout(() => {
+      const card = document.querySelectorAll('#products .product-grid .product-card')[from];
+      card?.querySelector<HTMLButtonElement>('.product-foot .btn:not([disabled])')?.focus({ preventScroll: true });
+    });
   }
 
   setCategory(cat: Category): void {
@@ -382,24 +441,6 @@ export class Shop {
     this.notes.set('');
   }
 }
-
-/** "#anime" → 'anime'; anything else → ''. */
-const universeFromHash = (hash: string): Universe | '' => {
-  const id = hash.replace(/^#/, '');
-  return (UNIVERSES as readonly string[]).includes(id) ? (id as Universe) : '';
-};
-
-/** The universe's photo, in public/universes/ (e.g. anime.jpg). */
-export const universeImage = (u: Universe): string => `universes/${u}.jpg`;
-
-/** Banner shown when a universe is opened; universes not listed reuse their tile photo. */
-const UNIVERSE_BANNERS: Partial<Record<Universe, string>> = {
-  anime: 'universes/anime-banner.jpg',
-  marvel: 'universes/marvel-banner.jpg',
-  disney: 'universes/disney-banner.jpg',
-  samurai: 'universes/samurai-banner.jpg',
-};
-export const universeBanner = (u: Universe): string => UNIVERSE_BANNERS[u] ?? universeImage(u);
 
 /** Counts items per key. */
 function countBy<T>(items: T[], key: (item: T) => string): Record<string, number> {

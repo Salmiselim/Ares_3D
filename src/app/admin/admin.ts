@@ -9,8 +9,9 @@ import { ThemeService } from '../theme';
 import { AdminOrders } from './orders/admin-orders';
 import { AdminProducts } from './products/admin-products';
 import { AdminRequests } from './requests/admin-requests';
+import { AdminUniverses } from './universes/admin-universes';
 
-type Tab = 'orders' | 'requests' | 'products';
+type Tab = 'orders' | 'requests' | 'products' | 'universes';
 
 /**
  * /admin — not linked anywhere on the shop and hidden from search engines.
@@ -20,7 +21,7 @@ type Tab = 'orders' | 'requests' | 'products';
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [FormsModule, RouterLink, AdminOrders, AdminRequests, AdminProducts],
+  imports: [FormsModule, RouterLink, AdminOrders, AdminRequests, AdminProducts, AdminUniverses],
   templateUrl: './admin.html',
   styleUrls: ['./admin-shared.css'],
   styles: [':host { display: block; min-height: 100vh; background: var(--ares-admin-bg); }'],

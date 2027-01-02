@@ -12,6 +12,7 @@
       <button [class.active]="tab() === 'orders'" (click)="tab.set('orders')">Orders</button>
       <button [class.active]="tab() === 'requests'" (click)="tab.set('requests')">Requests</button>
       <button [class.active]="tab() === 'products'" (click)="tab.set('products')">Products</button>
+      <button [class.active]="tab() === 'universes'" (click)="tab.set('universes')">Universes</button>
     </nav>
   }
   <div class="admin-header-actions">
@@ -71,7 +72,9 @@
     <app-admin-orders />
   } @else if (tab() === 'requests') {
     <app-admin-requests />
-  } @else {
+  } @else if (tab() === 'products') {
     <app-admin-products />
+  } @else {
+    <app-admin-universes />
   }
 </main>

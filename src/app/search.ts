@@ -10,8 +10,9 @@
      the masks).
    ============================================ */
 
-import { Category, Product, Universe } from './products';
+import { Category, Product } from './products';
 import { TKey, allTranslations } from './i18n';
+import { DEFAULT_UNIVERSES, Universe } from './universes';
 
 /** Other words people use for each category, on top of its name in the three languages. */
 const CATEGORY_WORDS: Record<Category, string> = {
@@ -22,8 +23,8 @@ const CATEGORY_WORDS: Record<Category, string> = {
   props: 'prop replica cosplay accessory accessoire réplique décoration decor اكسسوار',
 };
 
-/** Other words for each universe, on top of its name in the three languages. */
-const UNIVERSE_WORDS: Record<Universe, string> = {
+/** Other words for the first universes, on top of their names in the three languages. */
+const UNIVERSE_WORDS: Record<string, string> = {
   anime: 'anime manga japan japon مانغا',
   marvel: 'marvel superhero super-héros avengers',
   disney: 'disney pixar',
@@ -95,20 +96,22 @@ function field(raw: string, weight: number): Field {
 }
 
 /** The labels a product is known by, in every language (its category and universe). */
-function labels(p: Product): string {
+function labels(p: Product, universes: Map<string, Universe>): string {
   const parts: string[] = [];
   if (p.category) parts.push(...allTranslations(`cat.${p.category}` as TKey), CATEGORY_WORDS[p.category]);
-  if (p.universe) parts.push(...allTranslations(`uni.${p.universe}` as TKey), UNIVERSE_WORDS[p.universe]);
+  const u = universes.get(p.universe);
+  if (u) parts.push(u.name, u.nameFr, u.nameAr, UNIVERSE_WORDS[u.id] ?? '');
   return parts.join(' ');
 }
 
-/** Prepares the products for searching (once each time the list changes). */
-export function buildSearchIndex(products: Product[]): SearchEntry[] {
+/** Prepares the products for searching (once each time the list of products or universes changes). */
+export function buildSearchIndex(products: Product[], universes: readonly Universe[] = DEFAULT_UNIVERSES): SearchEntry[] {
+  const byId = new Map(universes.map((u) => [u.id, u]));
   return products.map((p) => ({
     product: p,
     fields: [
       field(p.name, WEIGHT.name),
-      field(labels(p), WEIGHT.labels),
+      field(labels(p, byId), WEIGHT.labels),
       field([p.badge, p.material, ...p.colors].join(' '), WEIGHT.extra),
       field(`${p.description} ${p.details}`, WEIGHT.text),
     ].filter((f) => f.text),

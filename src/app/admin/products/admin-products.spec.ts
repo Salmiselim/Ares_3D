@@ -4,6 +4,8 @@ import { AdminProducts } from './admin-products';
 import { ProductService } from '../../product.service';
 import { OrderService } from '../../order.service';
 import { Product, STARTER_PRODUCTS } from '../../products';
+import { DEFAULT_UNIVERSES } from '../../universes';
+import { UniverseService } from '../../universe.service';
 
 /** Stand-in for Supabase: the starter products exist. */
 class FakeProductService {
@@ -44,6 +46,15 @@ describe('AdminProducts', () => {
       providers: [
         { provide: ProductService, useValue: fake },
         { provide: OrderService, useValue: { countsByProduct: async () => ({ keychain: 7 }) } },
+        {
+          provide: UniverseService,
+          useValue: {
+            list: async () => [
+              ...DEFAULT_UNIVERSES,
+              { id: 'harry-potter', name: 'Harry Potter', nameFr: '', nameAr: '', image: '', banner: '', sortOrder: 50, isVisible: false },
+            ],
+          },
+        },
       ],
     }).compileComponents();
   });
@@ -90,5 +101,13 @@ describe('AdminProducts', () => {
     await admin.save();
     expect(admin.formError()).toContain('name');
     expect(fake.saved.length).toBe(0);
+  });
+  it('offers every universe in the editor, hidden ones marked', async () => {
+    const fixture = await render();
+    fixture.componentInstance.newProduct();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const options = [...el.querySelectorAll('select[name="universe"] option')].map((o) => o.textContent?.trim());
+    expect(options).toEqual(['None', 'Anime', 'Marvel', 'Disney', 'Samurai', 'Harry Potter (hidden)']);
   });
 });

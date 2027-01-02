@@ -1,0 +1,212 @@
+<!-- ============================================
+     Admin — Universes ("Shop by universe")
+     ============================================ -->
+
+<div class="dash-head">
+  <div>
+    <h1>Universes</h1>
+    <p class="muted">The worlds in “Shop by universe” on the home page. Put a product in one from its editor in <strong>Products</strong>.</p>
+  </div>
+  <button class="btn btn-primary" (click)="newUniverse()" [disabled]="notSetUp() || loading()">+ Add universe</button>
+</div>
+
+@if (loading()) {
+  <p class="muted center">Loading universes…</p>
+} @else if (notSetUp()) {
+  <div class="card setup-note">
+    <h2>One step first</h2>
+    <p>The database doesn't have a place for universes yet. In Supabase, open <strong>SQL Editor</strong> → <strong>New query</strong>, paste the whole <code>supabase/setup.sql</code> file and press <strong>Run</strong>. Then come back here and press <strong>Try again</strong>.</p>
+    <p class="muted">Until then, the shop keeps showing Anime, Marvel, Disney and Samurai.</p>
+    <button class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+  </div>
+} @else if (listError()) {
+  <div class="card center">
+    <p class="form-error">{{ listError() }}</p>
+    <button class="btn btn-primary btn-sm" (click)="load()">Try again</button>
+  </div>
+} @else if (!universes().length) {
+  <p class="muted center">No universes yet — add your first one.</p>
+} @else {
+  <ul class="product-list">
+    @for (u of universes(); track u.id; let first = $first; let last = $last) {
+      <li class="row" [class.is-hidden]="!u.isVisible">
+        <div class="thumb thumb-card">
+          @if (u.image) { <img [framed]="u.image" alt="" /> } @else { <span>No picture</span> }
+        </div>
+
+        <div class="row-info">
+          <div class="row-title">
+            <strong>{{ u.name }}</strong>
+            @if (!u.isVisible) { <span class="pill">Hidden</span> }
+          </div>
+          <div class="row-meta">
+            @if (u.nameFr && u.nameFr !== u.name) { <span>FR: {{ u.nameFr }}</span> }
+            @if (u.nameAr) { <span>AR: <bdi lang="ar">{{ u.nameAr }}</bdi></span> }
+            <span>· {{ countLabel(u.id) }}</span>
+            <span>· Link: <code>/#{{ u.id }}</code></span>
+          </div>
+        </div>
+
+        <div class="row-toggles">
+          <label class="switch" title="Show this universe on the shop">
+            <input type="checkbox" [checked]="u.isVisible" (change)="toggleVisible(u)" />
+            <span>Visible</span>
+          </label>
+        </div>
+
+        <div class="row-actions">
+          <button class="icon-btn" (click)="move(u, -1)" [disabled]="first" aria-label="Move up" title="Move up (earlier on the shop)">↑</button>
+          <button class="icon-btn" (click)="move(u, 1)" [disabled]="last" aria-label="Move down" title="Move down (later on the shop)">↓</button>
+          <button class="btn btn-ghost btn-sm" (click)="edit(u)">Edit</button>
+          <button class="icon-btn danger" (click)="confirmDelete.set(u)" [attr.aria-label]="'Delete ' + u.name" title="Delete">🗑</button>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+<!-- ---------- Universe editor ---------- -->
+@if (draft(); as d) {
+  <div class="drawer-backdrop" (click)="closeEditor()">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="universe-editor-title" (click)="$event.stopPropagation()">
+      <div class="drawer-head">
+        <h2 id="universe-editor-title">{{ isNew() ? 'New universe' : 'Edit universe' }}</h2>
+        <button class="icon-btn" (click)="closeEditor()" aria-label="Close">×</button>
+      </div>
+
+      <form class="form drawer-body" (ngSubmit)="save()">
+        <fieldset>
+          <legend>Pictures</legend>
+          <div class="uni-pictures">
+            <!-- The card in "Shop by universe" -->
+            <div class="uni-picture" (dragover)="$event.preventDefault()" (drop)="onPictureDrop('image', $event)">
+              <span class="uni-picture-title">Card *</span>
+              <button type="button" class="uni-preview uni-preview-card"
+                      (click)="d.image ? openFraming('image') : cardInput.click()"
+                      [title]="d.image ? 'Adjust zoom and position' : 'Choose a picture'">
+                @if (uploading() === 'image') {
+                  <span>Uploading…</span>
+                } @else if (d.image) {
+                  <img [framed]="d.image" alt="" />
+                  <span class="uni-preview-name">{{ d.name || 'Name' }}</span>
+                } @else {
+                  <span>+ Choose a picture<small>or drop it here</small></span>
+                }
+              </button>
+              <div class="uni-picture-actions">
+                <label class="btn btn-ghost btn-sm">
+                  <input #cardInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onPicturePicked('image', $event)" hidden />
+                  {{ d.image ? 'Replace' : 'Choose' }}
+                </label>
+                @if (d.image) { <button type="button" class="btn btn-ghost btn-sm" (click)="openFraming('image')">Adjust</button> }
+              </div>
+            </div>
+
+            <!-- The banner at the top of the universe page -->
+            <div class="uni-picture" (dragover)="$event.preventDefault()" (drop)="onPictureDrop('banner', $event)">
+              <span class="uni-picture-title">Banner</span>
+              <button type="button" class="uni-preview uni-preview-banner"
+                      (click)="d.banner ? openFraming('banner') : bannerInput.click()"
+                      [title]="d.banner ? 'Adjust zoom and position' : 'Choose a wide picture'">
+                @if (uploading() === 'banner') {
+                  <span>Uploading…</span>
+                } @else if (d.banner) {
+                  <img [framed]="d.banner" alt="" />
+                } @else if (d.image) {
+                  <img [framed]="d.image" alt="" class="is-fallback" />
+                  <span class="uni-fallback">Uses the card picture · + Choose a wide one</span>
+                } @else {
+                  <span>+ Choose a wide picture<small>or drop it here</small></span>
+                }
+              </button>
+              <div class="uni-picture-actions">
+                <label class="btn btn-ghost btn-sm">
+                  <input #bannerInput type="file" accept="image/jpeg,image/png,image/webp" (change)="onPicturePicked('banner', $event)" hidden />
+                  {{ d.banner ? 'Replace' : 'Choose' }}
+                </label>
+                @if (d.banner) {
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="openFraming('banner')">Adjust</button>
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="removePicture('banner')">Remove</button>
+                }
+              </div>
+            </div>
+          </div>
+          <p class="hint">The card shows in “Shop by universe”; the banner at the top of the universe's page (without one, the card picture is used). Tap a picture to zoom and move it. JPG, PNG or WebP; large pictures are shrunk automatically.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Name</legend>
+          <label>
+            <span>Name *</span>
+            <input type="text" name="name" [(ngModel)]="d.name" required maxlength="40" placeholder="e.g. Harry Potter" />
+          </label>
+          <div class="two">
+            <label>
+              <span>In French</span>
+              <input type="text" name="nameFr" [(ngModel)]="d.nameFr" maxlength="40" [placeholder]="d.name || 'Same as the name'" />
+            </label>
+            <label>
+              <span>In Arabic</span>
+              <input type="text" name="nameAr" [(ngModel)]="d.nameAr" maxlength="40" dir="rtl" lang="ar" [placeholder]="d.name || 'Same as the name'" />
+            </label>
+          </div>
+          <p class="hint">
+            Leave a translation empty to use the name as it is.
+            @if (d.name.trim() || !isNew()) { Its link: <code>your-site/#{{ linkFor(d) }}</code> }
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>On the shop</legend>
+          <label class="check">
+            <input type="checkbox" name="isVisible" [(ngModel)]="d.isVisible" />
+            <span><strong>Visible</strong> — untick to get it ready before showing it</span>
+          </label>
+        </fieldset>
+
+        @if (formError()) { <p class="form-error">{{ formError() }}</p> }
+
+        <div class="drawer-foot">
+          <button type="button" class="btn btn-ghost" (click)="closeEditor()">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving() || !!uploading()">
+            {{ saving() ? 'Saving…' : isNew() ? 'Add universe' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+    </aside>
+  </div>
+}
+
+<!-- ---------- Picture framing (photo-framer) ---------- -->
+@if (framing(); as f) {
+  <app-photo-framer [url]="f.url" [aspect]="shapes[f.picture].aspect" [previewAspect]="shapes[f.picture].previewAspect"
+                    [previewLabel]="shapes[f.picture].previewLabel" [note]="shapes[f.picture].note"
+                    [heading]="f.picture === 'image' ? 'Adjust the card picture' : 'Adjust the banner'"
+                    (applied)="applyFraming($event)" (closed)="framing.set(null)">
+    <p class="hint">Remember to press <strong>Save</strong> on the universe afterwards.</p>
+  </app-photo-framer>
+}
+
+<!-- ---------- Delete confirmation ---------- -->
+@if (confirmDelete(); as u) {
+  <div class="drawer-backdrop center-modal" (click)="confirmDelete.set(null)">
+    <div class="card confirm" role="alertdialog" aria-modal="true" aria-labelledby="delete-universe-title" (click)="$event.stopPropagation()">
+      <h2 id="delete-universe-title">Delete {{ u.name }}?</h2>
+      <p>
+        This removes the universe and its pictures for good.
+        @if (productCounts()[u.id]) { Its {{ countLabel(u.id) }} will stay in the shop, just without a universe. }
+        To take it off the shop for now, untick <strong>Visible</strong> instead.
+      </p>
+      <div class="drawer-foot">
+        <button class="btn btn-ghost" (click)="confirmDelete.set(null)">Cancel</button>
+        <button class="btn btn-danger" (click)="doDelete()" [disabled]="deleting()">
+          {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast()) {
+  <div class="toast" role="status">{{ toast() }}</div>
+}

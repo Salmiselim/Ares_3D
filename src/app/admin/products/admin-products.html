@@ -57,7 +57,7 @@
           <div class="row-meta">
             <span class="price">{{ p.price }} {{ currency }}</span>
             @if (isOnSale(p)) { <s>{{ p.oldPrice }} {{ currency }}</s> }
-            @if (p.universe) { <span>· {{ label(p.universe) }}</span> }
+            @if (p.universe) { <span>· {{ universeLabel(p.universe) }}</span> }
             @if (p.category) { <span>· {{ label(p.category) }}</span> }
             @else { <span class="no-cat">· No category</span> }
             <span>· {{ p.images.length }} photo{{ p.images.length === 1 ? '' : 's' }}</span>
@@ -161,11 +161,13 @@
               <span>Universe</span>
               <select name="universe" [(ngModel)]="d.universe">
                 <option value="">None</option>
-                @for (u of universes; track u) { <option [value]="u">{{ label(u) }}</option> }
+                @for (u of universes(); track u.id) {
+                  <option [value]="u.id">{{ u.name }}{{ u.isVisible ? '' : ' (hidden)' }}</option>
+                }
               </select>
             </label>
           </div>
-          <p class="hint">The universe decides where it appears in “Shop by universe” on the home page (e.g. Anime → Keychains).</p>
+          <p class="hint">The universe decides where it appears in “Shop by universe” on the home page (e.g. Anime → Keychains). Add or change universes in the <strong>Universes</strong> tab.</p>
           <label>
             <span>Ribbon</span>
             <input type="text" name="badge" [(ngModel)]="d.badge" maxlength="24" placeholder="e.g. New, Limited" />
@@ -235,47 +237,11 @@
   </div>
 }
 
-<!-- ---------- Photo framing ---------- -->
+<!-- ---------- Photo framing (photo-framer) ---------- -->
 @if (framing(); as f) {
-  <div class="drawer-backdrop center-modal framing-backdrop" (click)="framing.set(null)">
-    <div class="card framing" role="dialog" aria-modal="true" aria-labelledby="framing-title" (click)="$event.stopPropagation()">
-      <h2 id="framing-title">Adjust photo</h2>
-      <p class="hint">Drag the photo to move it. Zoom with the slider or your mouse wheel. This is how it looks on the shop card.</p>
-
-      <div class="frame-box"
-           (pointerdown)="onFramePointerDown($event)" (pointermove)="onFramePointerMove($event)"
-           (pointerup)="onFramePointerUp()" (pointercancel)="onFramePointerUp()" (wheel)="onFrameWheel($event)">
-        <img [framed]="framingPreview()" alt="" draggable="false" />
-        <span class="frame-grid" aria-hidden="true"></span>
-      </div>
-
-      <div class="frame-previews" aria-hidden="true">
-        <div class="frame-square"><img [framed]="framingPreview()" alt="" /></div>
-        <span class="hint">Small square (thumbnails)</span>
-      </div>
-
-      <label class="frame-zoom">
-        <span>Zoom</span>
-        <input type="range" min="1" [max]="maxZoom" step="0.01" [value]="f.frame.zoom"
-               (input)="setFrame({ zoom: +$any($event.target).value })" />
-        <output>{{ f.frame.zoom.toFixed(1) }}×</output>
-      </label>
-
-      <label class="check frame-fit">
-        <input type="checkbox" [checked]="f.frame.fit === 'contain'"
-               (change)="setFrame({ fit: $any($event.target).checked ? 'contain' : 'cover' })" />
-        <span>Show the whole photo (no cropping)</span>
-      </label>
-
-      <div class="drawer-foot">
-        <button type="button" class="btn btn-ghost" (click)="resetFrame()">Reset</button>
-        <span class="spacer"></span>
-        <button type="button" class="btn btn-ghost" (click)="framing.set(null)">Cancel</button>
-        <button type="button" class="btn btn-primary" (click)="applyFraming()">Apply</button>
-      </div>
-      <p class="hint">Remember to press <strong>Save</strong> on the product afterwards.</p>
-    </div>
-  </div>
+  <app-photo-framer [url]="f.url" (applied)="applyFraming($event)" (closed)="framing.set(null)">
+    <p class="hint">Remember to press <strong>Save</strong> on the product afterwards.</p>
+  </app-photo-framer>
 }
 
 <!-- ---------- Delete confirmation ---------- -->

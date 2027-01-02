@@ -54,11 +54,6 @@ const EN = {
   'uni.soon': 'Coming soon',
   'uni.back': '← All universes',
   'uni.empty': 'Nothing here yet — new pieces are coming soon. Have an idea? Send us a custom request below.',
-  'uni.anime': 'Anime',
-  'uni.marvel': 'Marvel',
-  'uni.disney': 'Disney',
-  'uni.samurai': 'Samurai',
-  'uni.other': 'Other',
 
   // Categories
   'cat.all': 'All',
@@ -77,6 +72,8 @@ const EN = {
   'products.loadError': "We couldn't load the products right now.",
   'products.retry': 'Try again',
   'products.none': 'New products are coming soon — follow us on Instagram.',
+  'products.more': 'See more',
+  'products.shown': 'Showing {n} of {total}',
 
   // Search bar above the products
   'search.label': 'Search the shop',
@@ -227,11 +224,6 @@ const FR: Record<TKey, string> = {
   'uni.soon': 'Bientôt',
   'uni.back': '← Tous les univers',
   'uni.empty': "Rien ici pour l'instant — de nouvelles pièces arrivent bientôt. Une idée ? Envoyez-nous une demande sur mesure plus bas.",
-  'uni.anime': 'Anime',
-  'uni.marvel': 'Marvel',
-  'uni.disney': 'Disney',
-  'uni.samurai': 'Samouraï',
-  'uni.other': 'Autres',
 
   'cat.all': 'Tout',
   'cat.figurines': 'Figurines',
@@ -248,6 +240,8 @@ const FR: Record<TKey, string> = {
   'products.loadError': "Impossible de charger les produits pour le moment.",
   'products.retry': 'Réessayer',
   'products.none': 'De nouveaux produits arrivent bientôt — suivez-nous sur Instagram.',
+  'products.more': 'Voir plus',
+  'products.shown': '{n} sur {total} affichés',
 
   'search.label': 'Rechercher dans la boutique',
   'search.placeholder': 'Rechercher figurines, masques, katanas…',
@@ -390,11 +384,6 @@ const AR: Record<TKey, string> = {
   'uni.soon': 'قريبًا',
   'uni.back': '→ كل العوالم', // the arrow points right: "back" in a right-to-left page
   'uni.empty': 'لا شيء هنا بعد — قطع جديدة قادمة قريبًا. لديك فكرة؟ أرسل لنا طلبًا خاصًا في الأسفل.',
-  'uni.anime': 'أنمي',
-  'uni.marvel': 'مارفل',
-  'uni.disney': 'ديزني',
-  'uni.samurai': 'ساموراي',
-  'uni.other': 'أخرى',
 
   'cat.all': 'الكل',
   'cat.figurines': 'مجسّمات',
@@ -411,6 +400,8 @@ const AR: Record<TKey, string> = {
   'products.loadError': 'تعذّر تحميل المنتجات حاليًا.',
   'products.retry': 'أعد المحاولة',
   'products.none': 'منتجات جديدة قادمة قريبًا — تابعنا على إنستغرام.',
+  'products.more': 'عرض المزيد',
+  'products.shown': 'يُعرض {n} من أصل {total}',
 
   'search.label': 'ابحث في المتجر',
   'search.placeholder': 'ابحث عن مجسّمات، أقنعة، كاتانا…',

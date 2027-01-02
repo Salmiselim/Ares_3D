@@ -1,0 +1,43 @@
+<div class="drawer-backdrop center-modal framing-backdrop" (click)="closed.emit()">
+  <div class="card framing" role="dialog" aria-modal="true" aria-labelledby="framing-title"
+       (click)="$event.stopPropagation()" (keydown.escape)="closed.emit()">
+    <h2 id="framing-title">{{ heading() }}</h2>
+    <p class="hint">Drag the photo to move it (or use the arrow keys). Zoom with the slider or your mouse wheel. {{ note() }}</p>
+
+    <div class="frame-box" tabindex="0" role="group"
+         aria-label="Photo position: arrow keys move it, + and − zoom"
+         [style.aspect-ratio]="aspect()" [style.width]="boxWidth()"
+         (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+         (pointerup)="onPointerUp()" (pointercancel)="onPointerUp()" (wheel)="onWheel($event)"
+         (keydown)="onKey($event)">
+      <img [framed]="preview()" alt="" draggable="false" />
+      <span class="frame-grid" aria-hidden="true"></span>
+    </div>
+
+    <div class="frame-previews" aria-hidden="true">
+      <div class="frame-square" [style.width]="previewWidth()"><img [framed]="preview()" alt="" /></div>
+      <span class="hint">{{ previewLabel() }}</span>
+    </div>
+
+    <label class="frame-zoom">
+      <span>Zoom</span>
+      <input type="range" min="1" [max]="maxZoom" step="0.01" [value]="frame().zoom"
+             (input)="setFrame({ zoom: +$any($event.target).value })" />
+      <output>{{ frame().zoom.toFixed(1) }}×</output>
+    </label>
+
+    <label class="check frame-fit">
+      <input type="checkbox" [checked]="frame().fit === 'contain'"
+             (change)="setFrame({ fit: $any($event.target).checked ? 'contain' : 'cover' })" />
+      <span>Show the whole photo (no cropping)</span>
+    </label>
+
+    <div class="drawer-foot">
+      <button type="button" class="btn btn-ghost" (click)="reset()">Reset</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
+      <button type="button" class="btn btn-primary" (click)="apply()">Apply</button>
+    </div>
+    <ng-content />
+  </div>
+</div>

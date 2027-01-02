@@ -75,11 +75,11 @@
 
 <!-- SHOP BY UNIVERSE -->
 <section id="universes" class="products universes">
-  @if (activeUniverse(); as u) {
-    <div class="universe-head" [attr.data-universe]="u">
-      <img class="universe-banner" [src]="universeBanner(u)" alt="" />
+  @if (activeInfo(); as u) {
+    <div class="universe-head" [attr.data-universe]="u.id">
+      @if (universeBanner(u)) { <img class="universe-banner" [framed]="universeBanner(u)" alt="" /> }
       <button type="button" class="back-link" (click)="closeUniverse()">{{ t('uni.back') }}</button>
-      <h2>{{ uniLabel(u) }}</h2>
+      <h2><bdi>{{ uniName(u) }}</bdi></h2>
     </div>
 
     @if (universeCategories().length) {
@@ -95,7 +95,7 @@
       }
       @for (g of universeGroups(); track g.id) {
         <div class="sub-group">
-          <h3 class="sub-title">{{ uniLabel(u) }} · <span class="accent">{{ catLabel(g.id) }}</span></h3>
+          <h3 class="sub-title"><bdi>{{ uniName(u) }}</bdi> · <span class="accent">{{ catLabel(g.id) }}</span></h3>
           <div class="product-grid">
             @for (p of g.products; track p.id) {
               <ng-container *ngTemplateOutlet="card; context: { $implicit: p }" />
@@ -115,11 +115,12 @@
       <p>{{ t('uni.sub') }}</p>
     </div>
     <div class="universe-grid">
-      @for (tile of universeTiles(); track tile.id) {
-        <button type="button" class="universe-tile" [attr.data-universe]="tile.id" (click)="openUniverse(tile.id)">
-          @if (tile.cover) { <img [src]="tile.cover" alt="" loading="lazy" /> }
-          <span class="universe-name">{{ uniLabel(tile.id) }}</span>
-          <span class="universe-count">{{ tile.count ? countLabel(tile.count) : t('uni.soon') }}</span>
+      @for (tile of universeTiles(); track tile.u.id) {
+        <button type="button" class="universe-tile" [attr.data-universe]="tile.u.id" (click)="openUniverse(tile.u.id)">
+          @if (tile.u.image) { <img [framed]="tile.u.image" alt="" loading="lazy" /> }
+          <span class="universe-name"><bdi>{{ uniName(tile.u) }}</bdi></span>
+          <!-- The count waits for the products, so "Coming soon" never flashes on full universes. -->
+          <span class="universe-count">{{ loadState() === 'loading' ? '\u00a0' : tile.count ? countLabel(tile.count) : t('uni.soon') }}</span>
         </button>
       }
     </div>
@@ -171,7 +172,7 @@
   @switch (loadState()) {
     @case ('loading') {
       <div class="product-grid" aria-busy="true">
-        @for (i of [1, 2, 3, 4]; track i) {
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
           <div class="product-card skeleton"><div class="product-media"></div><div class="product-body"><span></span><span></span></div></div>
         }
       </div>
@@ -185,10 +186,16 @@
     @default {
       @if (filteredProducts().length) {
         <div class="product-grid">
-          @for (p of filteredProducts(); track p.id) {
+          @for (p of shownProducts(); track p.id) {
             <ng-container *ngTemplateOutlet="card; context: { $implicit: p }" />
           }
         </div>
+        @if (moreCount() > 0) {
+          <div class="see-more">
+            <button type="button" class="btn btn-ghost" (click)="showMore()">{{ t('products.more') }}</button>
+            <p>{{ t('products.shown', { n: shownProducts().length, total: filteredProducts().length }) }}</p>
+          </div>
+        }
         @if (photo()?.scores) {
           <!-- After a photo search: have exactly that made, with the photo as the reference. -->
           <div class="search-cta">
@@ -240,14 +247,15 @@
     </div>
 
     <div class="product-body">
-      @if (p.category || p.universe) {
+      @let uni = uniLabel(p.universe);
+      @if (p.category || uni) {
         <span class="product-cat">
-          {{ p.universe ? uniLabel(p.universe) : '' }}{{ p.universe && p.category ? ' · ' : '' }}{{ p.category ? catLabel(p.category) : '' }}
+          <bdi>{{ uni }}</bdi>{{ uni && p.category ? ' · ' : '' }}{{ p.category ? catLabel(p.category) : '' }}
         </span>
       }
       <!-- <bdi>: names and descriptions keep their own reading order (an English name in the
            Arabic page keeps its full stop at the end). -->
-      <h3 class="product-name"><bdi>{{ p.name }}</bdi></h3>
+      <h3 class="product-name" dir="auto">{{ p.name }}</h3>
       <p class="product-desc"><bdi>{{ p.description }}</bdi></p>
       <div class="product-foot">
         <span class="product-price">

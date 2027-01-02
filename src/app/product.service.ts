@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 
-import { CATEGORIES, Category, Product, STARTER_PRODUCTS, UNIVERSES, Universe } from './products';
+import { CATEGORIES, Category, Product, STARTER_PRODUCTS } from './products';
 import { SUPABASE_CONFIG } from './supabase.config';
 import { SupabaseService } from './supabase.service';
 import { shrinkImage, imageExtension } from './image';
@@ -36,7 +36,7 @@ const fromRow = (r: ProductRow): Product => ({
   description: r.description ?? '',
   details: r.details ?? '',
   category: (CATEGORIES as readonly string[]).includes(r.category) ? (r.category as Category) : '',
-  universe: (UNIVERSES as readonly string[]).includes(r.universe ?? '') ? (r.universe as Universe) : '',
+  universe: r.universe ?? '',
   badge: r.badge ?? '',
   images: r.images ?? [],
   colors: r.colors ?? [],

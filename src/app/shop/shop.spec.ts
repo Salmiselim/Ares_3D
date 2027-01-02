@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { Shop } from './shop';
 import { ProductService } from '../product.service';
-import { Product, STARTER_PRODUCTS } from '../products';
+import { Product, STARTER_PRODUCTS, emptyProduct } from '../products';
+import { DEFAULT_UNIVERSES, Universe } from '../universes';
+import { UniverseService } from '../universe.service';
 import { PARTNERS } from '../partners';
 import { OrderRejectedError, OrderService } from '../order.service';
 import { By } from '@angular/platform-browser';
@@ -12,6 +14,13 @@ class FakeProductService {
   configured = false;
   rows: Product[] = STARTER_PRODUCTS.map((p) => ({ ...p }));
   list = async () => this.rows.filter((p) => p.isVisible).map((p) => ({ ...p }));
+}
+
+/** Stand-in for the universes table: the first four, plus any a test adds (hidden ones are not sent). */
+class FakeUniverseService {
+  configured = false;
+  rows: Universe[] = DEFAULT_UNIVERSES.map((u) => ({ ...u }));
+  list = async () => this.rows.filter((u) => u.isVisible).map((u) => ({ ...u }));
 }
 
 /** Stand-in for saving orders: records them, or rejects like the database would. */
@@ -27,19 +36,25 @@ class FakeOrderService {
 
 describe('Shop', () => {
   let fake: FakeProductService;
+  let universes: FakeUniverseService;
   let orders: FakeOrderService;
 
   beforeEach(async () => {
     fake = new FakeProductService();
+    universes = new FakeUniverseService();
     orders = new FakeOrderService();
     await TestBed.configureTestingModule({
       imports: [Shop],
       providers: [
         { provide: ProductService, useValue: fake },
+        { provide: UniverseService, useValue: universes },
         { provide: OrderService, useValue: orders },
       ],
     }).compileComponents();
   });
+
+  // An opened universe is kept in the address (#anime): start each test from the plain address.
+  afterEach(() => history.replaceState(null, '', location.pathname));
 
   async function render() {
     const fixture = TestBed.createComponent(Shop);
@@ -256,5 +271,62 @@ describe('Shop', () => {
     expect([1, 2, 12].map((n) => shop.countLabel(n))).toEqual(['1 article', '2 articles', '12 articles']);
     shop.i18n.set('en');
     expect([1, 2, 12].map((n) => shop.countLabel(n))).toEqual(['1 item', '2 items', '12 items']);
+  });
+
+  it('shows the universes set up in the admin, with their pictures and names in each language', async () => {
+    universes.rows.push({ id: 'harry-potter', name: 'Harry Potter', nameFr: '', nameAr: 'هاري بوتر', image: 'https://example.test/hp.jpg#y=30', banner: '', sortOrder: 50, isVisible: true });
+    universes.rows.find((u) => u.id === 'disney')!.isVisible = false;
+    fake.rows[0] = { ...fake.rows[0], universe: 'harry-potter' }; // the keychain
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    await new Promise((r) => setTimeout(r));
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tiles = [...el.querySelectorAll('.universe-tile')];
+    expect(tiles.map((t) => t.querySelector('.universe-name')?.textContent?.trim())).toEqual(['Anime', 'Marvel', 'Samurai', 'Harry Potter']);
+    expect(tiles[3].querySelector('img')?.getAttribute('src')).toBe('https://example.test/hp.jpg');
+    expect(tiles[3].querySelector('.universe-count')?.textContent?.trim()).toBe('1 item');
+    // Its products say which universe they are in.
+    expect(el.querySelector('#products .product-cat')?.textContent).toContain('Harry Potter · Keychains');
+
+    fixture.componentInstance.openUniverse('harry-potter');
+    fixture.detectChanges();
+    expect(el.querySelector('.universe-head h2')?.textContent).toContain('Harry Potter');
+    // Without a banner of its own, the card picture is used.
+    expect(el.querySelector('.universe-banner')?.getAttribute('src')).toBe('https://example.test/hp.jpg');
+    expect(el.querySelector('.sub-group .product-name')?.textContent).toContain('Custom Keychain');
+
+    fixture.componentInstance.i18n.set('ar');
+    fixture.detectChanges();
+    expect(el.querySelector('.universe-head h2')?.textContent).toContain('هاري بوتر');
+    fixture.componentInstance.i18n.set('fr');
+    fixture.detectChanges();
+    expect(el.querySelector('.universe-head h2')?.textContent).toContain('Harry Potter'); // no French name: the main one
+    fixture.componentInstance.i18n.set('en');
+  });
+
+  it('shows 12 products at first, and more with See more', async () => {
+    fake.rows = Array.from({ length: 30 }, (_, i) => ({ ...emptyProduct(), id: `p${i}`, name: `Piece ${i + 1}`, price: 10, category: 'props' as const, sortOrder: i }));
+    const fixture = TestBed.createComponent(Shop);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const cards = () => el.querySelectorAll('#products .product-card').length;
+    expect(cards()).toBe(12);
+    expect(el.querySelector('.see-more p')?.textContent).toContain('Showing 12 of 30');
+
+    (el.querySelector('.see-more .btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(cards()).toBe(24);
+    (el.querySelector('.see-more .btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(cards()).toBe(30);
+    expect(el.querySelector('.see-more')).toBeNull();
+
+    // A new search starts again from the first 12.
+    fixture.componentInstance.query.set('piece');
+    fixture.detectChanges();
+    expect(cards()).toBe(12);
+    expect(el.querySelector('.search-summary')?.textContent).toContain('30 results');
   });
 });

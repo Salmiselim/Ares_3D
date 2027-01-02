@@ -363,11 +363,11 @@ create policy "Admin can delete reference photos" on storage.objects
   using (bucket_id = 'custom-references' and public.is_admin());
 
 -- ============================================================
--- CATEGORIES & UNIVERSES
+-- CATEGORIES
 -- ------------------------------------------------------------
--- Fixed product types (Figurines, Katanas, Keychains, Masks, Props) and the
--- universes shown in "Shop by universe" (Anime, Marvel, Disney, Samurai).
+-- Fixed product types (Figurines, Katanas, Keychains, Masks, Props).
 -- To add one, add it here AND in src/app/products.ts + src/app/i18n.ts.
+-- (Universes are further down: the admin manages them.)
 -- ============================================================
 
 alter table public.products add column if not exists universe text not null default '';
@@ -386,6 +386,76 @@ alter table public.products drop constraint if exists products_category_check;
 alter table public.products add constraint products_category_check
   check (category in ('', 'figurines', 'katanas', 'keychains', 'masks', 'props'));
 
+-- ============================================================
+-- UNIVERSES
+-- ------------------------------------------------------------
+-- The worlds shown in "Shop by universe" (Anime, Marvel…). The admin
+-- adds and edits them, with their pictures, in the Universes tab.
+-- A product's universe column holds the universe's id (e.g. 'marvel').
+-- ============================================================
+
+create table if not exists public.universes (
+  id         text primary key  -- used in links, e.g. /#marvel
+             check (id ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(id) <= 40),
+  name       text not null check (char_length(name) between 1 and 40),   -- English (and default) name
+  name_fr    text not null default '' check (char_length(name_fr) <= 40), -- empty = same as name
+  name_ar    text not null default '' check (char_length(name_ar) <= 40),
+  image      text not null default '', -- picture on the card (its framing after #)
+  banner     text not null default '', -- wide picture on the universe page ('' = the card picture)
+  sort_order integer not null default 0,
+  is_visible boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+drop trigger if exists universes_touch_updated_at on public.universes;
+create trigger universes_touch_updated_at
+  before update on public.universes
+  for each row execute function public.touch_updated_at();
+
+alter table public.universes enable row level security;
+
+grant select on public.universes to anon, authenticated;
+grant insert, update, delete on public.universes to authenticated;
+
+drop policy if exists "Anyone can read visible universes" on public.universes;
+create policy "Anyone can read visible universes" on public.universes
+  for select using (is_visible or public.is_admin());
+
+drop policy if exists "Admin can add universes" on public.universes;
+create policy "Admin can add universes" on public.universes
+  for insert to authenticated with check (public.is_admin());
+
+drop policy if exists "Admin can edit universes" on public.universes;
+create policy "Admin can edit universes" on public.universes
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Admin can delete universes" on public.universes;
+create policy "Admin can delete universes" on public.universes
+  for delete to authenticated using (public.is_admin());
+
+-- The first four universes; their pictures are in the site's public/universes folder.
+insert into public.universes (id, name, name_fr, name_ar, image, banner, sort_order) values
+  ('anime',   'Anime',   'Anime',    'أنمي',    'universes/anime.jpg',   'universes/anime-banner.jpg#y=55',   10),
+  ('marvel',  'Marvel',  'Marvel',   'مارفل',   'universes/marvel.jpg',  'universes/marvel-banner.jpg#y=30',  20),
+  ('disney',  'Disney',  'Disney',   'ديزني',   'universes/disney.jpg',  'universes/disney-banner.jpg#y=40',  30),
+  ('samurai', 'Samurai', 'Samouraï', 'ساموراي', 'universes/samurai.jpg', 'universes/samurai-banner.jpg#y=45', 40)
+on conflict (id) do nothing;
+
+-- Products can be in any of these universes (this replaces the old fixed list).
 alter table public.products drop constraint if exists products_universe_check;
-alter table public.products add constraint products_universe_check
-  check (universe in ('', 'anime', 'marvel', 'disney', 'samurai'));
+
+-- Deleting a universe keeps its products in the shop, just without a universe.
+create or replace function public.universes_after_delete()
+returns trigger language plpgsql as $$
+begin
+  update public.products set universe = '' where universe = old.id;
+  return old;
+end $$;
+
+drop trigger if exists universes_after_delete on public.universes;
+create trigger universes_after_delete
+  after delete on public.universes
+  for each row execute function public.universes_after_delete();
+
+revoke execute on function public.universes_after_delete() from public, anon, authenticated;

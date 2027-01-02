@@ -2,10 +2,13 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { CATEGORIES, CURRENCY, Product, UNIVERSES, emptyProduct, isOnSale } from '../../products';
+import { CATEGORIES, CURRENCY, Product, emptyProduct, isOnSale } from '../../products';
 import { ProductService } from '../../product.service';
 import { OrderService } from '../../order.service';
-import { DEFAULT_FRAME, FramedImage, ImageFrame, MAX_ZOOM, imageFrame, imageSrc, withFrame } from '../../image-frame';
+import { FramedImage, imageSrc } from '../../image-frame';
+import { DEFAULT_UNIVERSES, Universe } from '../../universes';
+import { UniverseService } from '../../universe.service';
+import { PhotoFramer } from '../photo-framer/photo-framer';
 
 type ListFilter = 'all' | 'best' | 'hidden' | 'soldout';
 
@@ -17,13 +20,14 @@ interface Draft extends Product {
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, FramedImage],
+  imports: [CommonModule, FormsModule, FramedImage, PhotoFramer],
   templateUrl: './admin-products.html',
   styleUrls: ['../admin-shared.css'],
 })
 export class AdminProducts implements OnInit {
   private readonly service = inject(ProductService);
   private readonly orders = inject(OrderService);
+  private readonly universeService = inject(UniverseService);
 
   readonly currency = CURRENCY;
   readonly isOnSale = isOnSale;
@@ -58,11 +62,17 @@ export class AdminProducts implements OnInit {
   });
 
   readonly categories = CATEGORIES;
-  readonly universes = UNIVERSES;
+  /** Every universe, hidden ones too (set up in the Universes tab). */
+  readonly universes = signal<Universe[]>([]);
 
   /** "keychains" → "Keychains". */
   label(id: string): string {
     return id.charAt(0).toUpperCase() + id.slice(1);
+  }
+
+  /** The universe's name (its id if it no longer exists). */
+  universeLabel(id: string): string {
+    return this.universes().find((u) => u.id === id)?.name ?? id;
   }
 
   // ---------- Editor ----------
@@ -90,12 +100,15 @@ export class AdminProducts implements OnInit {
     this.loading.set(true);
     this.listError.set('');
     try {
-      const [products, counts] = await Promise.all([
+      const [products, counts, universes] = await Promise.all([
         this.service.list(true),
         this.orders.countsByProduct().catch(() => ({})),
+        // Before the universes table exists, the first four can still be picked.
+        this.universeService.list(true).catch(() => DEFAULT_UNIVERSES.map((u) => ({ ...u }))),
       ]);
       this.products.set(products);
       this.orderCounts.set(counts);
+      this.universes.set(universes);
     } catch (err: any) {
       this.listError.set(err?.message || 'Could not load products.');
     } finally {
@@ -220,34 +233,19 @@ export class AdminProducts implements OnInit {
     }
   }
 
-  // ---------- Photo framing (zoom + position) ----------
+  // ---------- Photo framing (zoom + position, see photo-framer) ----------
 
-  readonly maxZoom = MAX_ZOOM;
-  /** The photo being framed: its place in the draft and the framing being tried. */
-  readonly framing = signal<{ index: number; url: string; frame: ImageFrame } | null>(null);
-  readonly framingPreview = computed(() => {
-    const f = this.framing();
-    return f ? withFrame(f.url, f.frame) : '';
-  });
-  private dragStart: { x: number; y: number; frame: ImageFrame } | null = null;
+  /** The photo being framed: its place in the draft. */
+  readonly framing = signal<{ index: number; url: string } | null>(null);
 
   openFraming(index: number): void {
     const url = this.draft()?.images[index];
-    if (url) this.framing.set({ index, url, frame: imageFrame(url) });
+    if (url) this.framing.set({ index, url });
   }
 
-  setFrame(change: Partial<ImageFrame>): void {
-    this.framing.update((f) => (f ? { ...f, frame: { ...f.frame, ...change } } : f));
-  }
-
-  resetFrame(): void {
-    this.setFrame({ ...DEFAULT_FRAME });
-  }
-
-  applyFraming(): void {
+  applyFraming(url: string): void {
     const f = this.framing();
     if (!f) return;
-    const url = withFrame(f.url, f.frame);
     this.draft.update((d) => {
       if (!d) return d;
       const images = [...d.images];
@@ -255,53 +253,6 @@ export class AdminProducts implements OnInit {
       return { ...d, images };
     });
     this.framing.set(null);
-  }
-
-  onFramePointerDown(event: PointerEvent): void {
-    const f = this.framing();
-    if (!f) return;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    this.dragStart = { x: event.clientX, y: event.clientY, frame: { ...f.frame } };
-    event.preventDefault();
-  }
-
-  /** Dragging moves the photo under the finger/mouse. */
-  onFramePointerMove(event: PointerEvent): void {
-    const start = this.dragStart;
-    if (!start) return;
-    const box = event.currentTarget as HTMLElement;
-    const img = box.querySelector('img');
-    if (!img?.naturalWidth) return;
-    const { width: w, height: h } = box.getBoundingClientRect();
-    const ratio = img.naturalWidth / img.naturalHeight;
-    const z = start.frame.zoom;
-    // Size the photo is drawn at before zooming (cover fills, contain fits).
-    const scale = start.frame.fit === 'cover' ? Math.max(w / ratio, h) : Math.min(w / ratio, h);
-    const overflowX = scale * ratio - w;
-    const overflowY = scale - h;
-    // How many pixels the photo moves on screen per 1 % of focus point.
-    const perX = (z * overflowX + (z - 1) * w) / 100;
-    const perY = (z * overflowY + (z - 1) * h) / 100;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    const clamp = (n: number) => Math.min(100, Math.max(0, n));
-    this.setFrame({
-      x: Math.abs(perX) > 0.01 ? clamp(start.frame.x - dx / perX) : start.frame.x,
-      y: Math.abs(perY) > 0.01 ? clamp(start.frame.y - dy / perY) : start.frame.y,
-    });
-  }
-
-  onFramePointerUp(): void {
-    this.dragStart = null;
-  }
-
-  /** Mouse wheel / trackpad zooms in and out. */
-  onFrameWheel(event: WheelEvent): void {
-    const f = this.framing();
-    if (!f) return;
-    event.preventDefault();
-    const zoom = Math.min(MAX_ZOOM, Math.max(1, f.frame.zoom * (event.deltaY < 0 ? 1.08 : 1 / 1.08)));
-    this.setFrame({ zoom });
   }
 
   /** Shifts a photo left/right; moving it to position 0 makes it the cover. */
